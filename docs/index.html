@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#09231e">
-  <meta name="description" content="Explore the Rall Collection through original illustrations of coin, banknote and mint set designs from Southern Africa and beyond.">
+  <meta name="description" content="Explore photographs of coins, banknote details and a Royal Mint set from the Rall Collection, alongside original numismatic illustrations.">
   <title>The Rall Collection · Numismatics</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./gallery.css">
+  <link rel="stylesheet" href="./gallery.css?v=2">
+  <script defer src="./photographs.js"></script>
   <script defer src="./studies.js"></script>
-  <script defer src="./gallery.js"></script>
+  <script defer src="./gallery.js?v=2"></script>
 </head>
 <body id="showcase">
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
@@ -39,7 +40,7 @@
       </nav>
       <div class="utilities">
         <button id="find" class="icon-button" aria-label="Search catalogue"><svg class="icon"><use href="#search"/></svg></button>
-        <button id="saved" aria-label="Show saved studies" aria-pressed="false">
+        <button id="saved" aria-label="Show saved plates" aria-pressed="false">
           <svg class="icon"><use href="#bookmark"/></svg>
           <span>Saved</span><span id="saved-count">0</span>
         </button>
@@ -51,12 +52,12 @@
     <section class="hero" aria-labelledby="title">
       <div class="wrap exhibition">
         <div class="intro">
-          <p class="eyebrow flourish"><svg class="icon"><use href="#star"/></svg>Private numismatic archive</p>
+          <p class="eyebrow flourish"><svg class="icon"><use href="#star"/></svg>Collection photographs</p>
           <h1 id="title">The Rall <em>Collection</em></h1>
-          <p class="summary">Coins, banknotes and mint sets from Southern Africa and beyond, gathered over two decades.</p>
+          <p class="summary">A closer look at the coins, banknotes and mint sets gathered over two decades of collecting.</p>
           <a class="primary" href="#catalogue" id="explore">Explore catalogue <svg class="icon down"><use href="#arrow"/></svg></a>
         </div>
-        <div class="feature" role="group" aria-label="Featured illustrations" aria-roledescription="carousel">
+        <div class="feature" role="group" aria-label="Collection photographs" aria-roledescription="carousel">
           <div class="mount">
             <div class="dial" aria-hidden="true">
               <svg class="icon"><use href="#star"/></svg>
@@ -64,20 +65,21 @@
               <svg class="icon"><use href="#star"/></svg>
               <svg class="icon"><use href="#star"/></svg>
             </div>
-            <button id="inspect-feature" aria-haspopup="dialog" aria-label="Inspect Cape of Good Hope">
-              <img id="feature-image" src="./plates/cape.webp" fetchpriority="high" width="1280" height="1280" alt="Illustration of a sailing ship in gold-toned relief">
+            <button id="inspect-feature" aria-haspopup="dialog" aria-label="Inspect Silver Jubilee Crown">
+              <img id="feature-image" src="./photos/jubilee.webp" fetchpriority="high" width="536" height="536" alt="1977 Silver Jubilee Crown showing Elizabeth II on horseback">
             </button>
-            <button class="round" id="turn" title="Flip illustration" aria-label="Flip illustration" aria-pressed="false">
+            <button class="round" id="turn" title="Switch view" aria-label="Switch view" aria-pressed="false">
               <svg class="icon"><use href="#flip"/></svg>
             </button>
           </div>
           <div class="feature-controls">
-            <button id="previous" class="round" aria-label="Previous illustration"><svg class="icon left"><use href="#arrow"/></svg></button>
+            <button id="previous" class="round" aria-label="Previous photograph"><svg class="icon left"><use href="#arrow"/></svg></button>
             <button id="feature-label" aria-live="polite" aria-atomic="true" aria-haspopup="dialog">
-              <span class="eyebrow">Illustration 01</span>
-              <span>Cape of Good Hope</span>
+              <span class="eyebrow">United Kingdom</span>
+              <span id="feature-title">Silver Jubilee Crown</span>
+              <span class="credit">The Royal Mint, 1977</span>
             </button>
-            <button id="next" class="round" aria-label="Next illustration"><svg class="icon"><use href="#arrow"/></svg></button>
+            <button id="next" class="round" aria-label="Next photograph"><svg class="icon"><use href="#arrow"/></svg></button>
           </div>
         </div>
       </div>
@@ -86,14 +88,22 @@
     <section class="wrap catalogue" id="catalogue" aria-labelledby="catalogue-title" tabindex="-1">
       <div class="catalogue-heading">
         <h2 id="catalogue-title">The catalogue</h2>
-        <button id="show-all" class="text-link" hidden>View all studies</button>
+        <button id="show-all" class="text-link" hidden>View catalogue</button>
         <div class="tools">
           <label class="search-box">
             <svg class="icon"><use href="#search"/></svg>
-            <input type="search" id="query" placeholder="Name or country" aria-label="Search by name, country or motif">
+            <input type="search" id="query" placeholder="Name, year or country" aria-label="Search by name, year, country or motif">
           </label>
           <label class="sort">
-            <select aria-label="Sort studies" id="order">
+            <select aria-label="Catalogue edition" id="edition">
+              <option value="photos">Photographs</option>
+              <option value="illustrations">Illustrations</option>
+              <option value="all">All media</option>
+            </select>
+            <svg class="icon"><use href="#chevron"/></svg>
+          </label>
+          <label class="sort">
+            <select aria-label="Sort plates" id="order">
               <option value="number">Plate number</option>
               <option value="title">Title A–Z</option>
               <option value="country">Country A–Z</option>
@@ -104,7 +114,7 @@
       </div>
       <div class="toolbar">
         <div class="filters" role="group" aria-label="Filter by type">
-          <button data-kind="" aria-pressed="true">All studies <sup></sup></button>
+          <button data-kind="" aria-pressed="true">All plates <sup></sup></button>
           <button data-kind="Coin" aria-pressed="false">Coins <sup></sup></button>
           <button data-kind="Banknote" aria-pressed="false">Banknotes <sup></sup></button>
           <button data-kind="Mint set" aria-pressed="false">Mint sets <sup></sup></button>
@@ -115,13 +125,13 @@
         </div>
       </div>
       <p id="result-count" class="sr-only" role="status"></p>
-      <ol id="entries" aria-label="Illustrated design studies"></ol>
+      <ol id="entries" aria-label="Catalogue plates"></ol>
       <div class="empty" id="empty" hidden>
         <h3></h3>
         <p></p>
         <button class="text-link" id="reset"></button>
       </div>
-      <noscript>Enable JavaScript to browse the illustrated catalogue and inspect both sides of each study.</noscript>
+      <noscript>Enable JavaScript to search the collection and inspect the photographs.</noscript>
     </section>
 
     <section class="about" id="about" aria-labelledby="about-title">
@@ -132,7 +142,8 @@
         </div>
         <div class="about-copy">
           <p>Over roughly twenty years, the Rall Collection has brought together South African and world coins, paper currency and mint sets. Look closely at a rim, a line of rigging or the fine loops around a banknote and you’ll see what keeps a collector looking.</p>
-          <p>This opening edition features original illustrations, not photographs of the private holdings. The countries describe the subjects of the designs. These studies are not appraisals or offers for sale.</p>
+          <p>The photographs come from our own scans. Some plates show a single face or a banknote detail. Where two views are shown, they illustrate the design and may be from different examples. Captions are working identifications, not appraisals or offers for sale.</p>
+          <p>Choose Illustrations in the catalogue to see the original design studies, separate from the photographs.</p>
         </div>
       </div>
     </section>
@@ -151,6 +162,7 @@
         <span class="card-info">
           <span class="eyebrow"></span>
           <span class="card-title"></span>
+          <span class="credit" hidden></span>
           <span class="motif"></span>
         </span>
         <svg class="icon diagonal"><use href="#arrow"/></svg>
@@ -161,14 +173,15 @@
 
   <dialog id="viewer" aria-labelledby="study-title">
     <div class="viewer-bar">
-      <button class="round" id="close-viewer" aria-label="Close study" autofocus><svg class="icon"><use href="#close"/></svg></button>
+      <button class="round" id="close-viewer" aria-label="Close plate" autofocus><svg class="icon"><use href="#close"/></svg></button>
     </div>
     <div class="spread">
       <div class="visual">
-        <button id="magnify" aria-pressed="false" aria-label="Magnify illustration" aria-describedby="zoom-hint">
-          <img id="study-image" alt="">
+        <button id="magnify" aria-pressed="false" aria-label="Magnify image" aria-describedby="zoom-hint">
+          <img id="study-image" alt="" draggable="false">
         </button>
-        <div class="face-controls" role="group" aria-label="Side">
+        <span id="study-credit" class="credit" hidden></span>
+        <div class="face-controls" role="group" aria-label="Image views">
           <button id="front" aria-pressed="true">Obverse</button>
           <button id="back" aria-pressed="false">Reverse</button>
         </div>
@@ -180,11 +193,11 @@
         <p id="study-note"></p>
         <dl>
           <div><dt>Format</dt><dd id="study-kind"></dd></div>
-          <div><dt>Country</dt><dd id="study-country"></dd></div>
+          <div><dt>Origin</dt><dd id="study-country"></dd></div>
           <div><dt>Motif</dt><dd id="study-motif"></dd></div>
         </dl>
         <button id="save-study" class="save primary" aria-pressed="false">
-          <svg class="icon"><use href="#bookmark"/></svg><span>Save study</span>
+          <svg class="icon"><use href="#bookmark"/></svg><span>Save plate</span>
         </button>
       </div>
     </div>

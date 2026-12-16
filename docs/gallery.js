@@ -4,10 +4,12 @@ const byId = id => document.getElementById(id);
 const entries = byId("entries");
 const filters = document.querySelectorAll("[data-kind]");
 const query = byId("query");
+const edition = byId("edition");
 const order = byId("order");
 const viewer = byId("viewer");
 const magnify = byId("magnify");
 const studyImage = byId("study-image");
+const catalogue = [...photographs, ...studies];
 const storageKey = "rall.savedStudies";
 let category = "";
 let savedOnly = false;
@@ -29,12 +31,12 @@ function loadSaved() {
   try {
     const ids = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
     if (!Array.isArray(ids)) throw new SyntaxError("Invalid saved list");
-    return new Set(ids.filter(id => studies.some(study => study.id === id)));
+    return new Set(ids.filter(id => catalogue.some(study => study.id === id)));
   } catch (error) {
     if (error instanceof SyntaxError) {
-      notify("The saved list could not be read. Save a study to start a new list.");
+      notify("The saved list could not be read. Save a plate to start a new list.");
     } else if (error.name === "SecurityError") {
-      notify("Browser storage is off. Saved studies will only last for this visit.");
+      notify("Browser storage is off. Saved plates will only last for this visit.");
     } else {
       throw error;
     }
@@ -49,7 +51,7 @@ function syncSaveButton(button, study) {
   button.setAttribute("aria-pressed", active);
   button.title = active ? `Remove ${study.title} from saved` : `Save ${study.title}`;
   button.setAttribute("aria-label", button.title);
-  if (button === byId("save-study")) button.querySelector("span").textContent = active ? "Saved" : "Save study";
+  if (button === byId("save-study")) button.querySelector("span").textContent = active ? "Saved" : "Save plate";
 }
 
 function toggleSave(study) {
@@ -73,26 +75,40 @@ function toggleSave(study) {
 }
 
 function plateNumber(study) {
-  return String(studies.indexOf(study) + 1).padStart(2, "0");
+  return String(catalogue.indexOf(study) + 1).padStart(2, "0");
 }
 
-function showArtwork(image, study, reverse) {
-  image.src = `./plates/${reverse ? study.back : study.id}.webp`;
-  image.alt = reverse
-    ? `${study.title}: reverse illustration with the Rall monogram`
-    : `Illustration: ${study.motif}`;
+function views(study) {
+  return study.views ?? (study.kind === "Coin" ? ["Obverse", "Reverse"] : ["Front", "Back"]);
+}
+
+function credit(element, study) {
+  const label = photographs.includes(study) ? study.credit : "Design illustration";
+  element.hidden = !label;
+  element.textContent = label ?? "";
+}
+
+function showArtwork(image, study, reverse = false) {
+  const photo = photographs.includes(study);
+  const view = study.back ? views(study)[reverse ? 1 : 0] : "";
+  image.alt = [study.title, view, !photo && reverse ? "Rall monogram" : study.motif].filter(Boolean).join(" · ");
+  image.classList.toggle("reduced", Boolean(study.reduced));
+  image.onerror = () => notify(`Image unavailable: ${study.title}`);
+  image.src = `./${photo ? "photos" : "plates"}/${reverse ? study.back : study.id}.webp`;
 }
 
 function showFeature(step) {
-  featured = (featured + step + studies.length) % studies.length;
-  flipped = step === 0 && !flipped;
-  const study = studies[featured];
+  featured = (featured + step + photographs.length) % photographs.length;
+  const study = photographs[featured];
+  flipped = step === 0 && Boolean(study.back) && !flipped;
   const image = byId("feature-image");
   showArtwork(image, study, flipped);
   byId("inspect-feature").setAttribute("aria-label", `Inspect ${study.title}`);
+  byId("turn").hidden = !study.back;
   byId("turn").setAttribute("aria-pressed", flipped);
-  byId("feature-label").firstElementChild.textContent = `Illustration ${plateNumber(study)}`;
-  byId("feature-label").lastElementChild.textContent = study.title;
+  byId("feature-label").firstElementChild.textContent = study.country;
+  byId("feature-title").textContent = study.title;
+  credit(byId("feature-label").querySelector(".credit"), study);
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const from = step ? `translateX(${step * 18}px)` : "perspective(900px) rotateY(80deg)";
     image.animate([{ transform: from, opacity: 0.25 }, { transform: "none", opacity: 1 }], 320);
@@ -102,17 +118,18 @@ function showFeature(step) {
 byId("previous").onclick = () => showFeature(-1);
 byId("next").onclick = () => showFeature(1);
 byId("turn").onclick = () => showFeature(0);
-byId("inspect-feature").onclick = byId("feature-label").onclick = () => inspect(studies[featured], flipped);
+byId("inspect-feature").onclick = byId("feature-label").onclick = () => inspect(photographs[featured], flipped);
 
 function makeCard(study) {
   const card = byId("card").content.firstElementChild.cloneNode(true);
   const save = card.querySelector(".save");
   const image = card.querySelector("img");
   card.querySelector(".number").textContent = `No. ${plateNumber(study)}`;
-  image.onerror = () => { image.alt = "Illustration unavailable"; };
-  image.src = `./plates/${study.id}.webp`;
+  showArtwork(image, study);
+  image.alt = "";
   card.querySelector(".eyebrow").textContent = `${study.country} · ${study.kind}`;
   card.querySelector(".card-title").textContent = study.title;
+  credit(card.querySelector(".credit"), study);
   card.querySelector(".motif").textContent = study.motif;
   card.querySelector(".inspect").onclick = () => inspect(study);
   save.id = `save-${study.id}`;
@@ -123,9 +140,11 @@ function makeCard(study) {
 
 function render() {
   const term = query.value.trim().toLowerCase();
-  const matches = studies.filter(study =>
+  const source = edition.value === "all" ? catalogue : edition.value === "photos" ? photographs : studies;
+  const matches = source.filter(study =>
     (!savedOnly || saved.has(study.id)) &&
-    [study.title, study.country, study.kind, study.motif].some(text => text.toLowerCase().includes(term))
+    [study.title, study.country, study.kind, study.motif, study.note, study.credit ?? ""]
+      .some(text => text.toLowerCase().includes(term))
   );
   for (const filter of filters) {
     const kind = filter.dataset.kind;
@@ -136,15 +155,15 @@ function render() {
   const sortKey = order.value;
   if (sortKey !== "number") results.sort((a, b) => a[sortKey].localeCompare(b[sortKey], "en"));
   entries.replaceChildren(...results.map(makeCard));
-  byId("result-count").textContent = `${results.length} ${results.length === 1 ? "study" : "studies"} shown`;
+  byId("result-count").textContent = `${results.length} ${results.length === 1 ? "plate" : "plates"} shown`;
   const empty = byId("empty");
   empty.hidden = results.length > 0;
   if (!results.length) {
     const noSaved = savedOnly && !saved.size;
-    empty.querySelector("h3").textContent = noSaved ? "No saved studies yet" : "No matching studies";
+    empty.querySelector("h3").textContent = noSaved ? "No saved plates yet" : "No matching plates";
     empty.querySelector("p").textContent = noSaved
-      ? "Select the bookmark on a study to keep it here on this device."
-      : "Try a different name, country or type.";
+      ? "Select the bookmark on a plate to keep it here on this device."
+      : "Try a different name, country, type or edition.";
     byId("reset").textContent = noSaved ? "Explore catalogue" : "Clear filters";
   }
 }
@@ -153,9 +172,10 @@ function resetCatalogue(onlySaved) {
   savedOnly = onlySaved;
   category = "";
   query.value = "";
+  edition.value = onlySaved ? "all" : "photos";
   order.value = "number";
   byId("saved").setAttribute("aria-pressed", savedOnly);
-  byId("catalogue-title").textContent = savedOnly ? "Saved studies" : "The catalogue";
+  byId("catalogue-title").textContent = savedOnly ? "Saved plates" : "The catalogue";
   byId("show-all").hidden = !savedOnly;
   render();
 }
@@ -166,7 +186,7 @@ for (const filter of filters) {
     render();
   };
 }
-query.oninput = order.onchange = render;
+query.oninput = order.onchange = edition.onchange = render;
 byId("list-view").onclick = () => setListView(true);
 byId("grid-view").onclick = () => setListView(false);
 function setListView(list) {
@@ -189,14 +209,18 @@ byId("show-all").onclick = byId("catalogue-link").onclick = byId("explore").oncl
 
 function inspect(study, reverse = false) {
   selected = study;
-  byId("study-number").textContent = `Illustration · Plate ${plateNumber(study)}`;
+  const medium = photographs.includes(study) ? "Photograph" : "Illustration";
+  byId("study-number").textContent = `${medium} · Plate ${plateNumber(study)}`;
   byId("study-title").textContent = study.title;
   byId("study-note").textContent = study.note;
   byId("study-kind").textContent = study.kind;
   byId("study-country").textContent = study.country;
   byId("study-motif").textContent = study.motif;
-  byId("front").textContent = study.kind === "Coin" ? "Obverse" : "Front";
-  byId("back").textContent = study.kind === "Coin" ? "Reverse" : "Back";
+  credit(byId("study-credit"), study);
+  byId("front").parentElement.hidden = !study.back;
+  [byId("front").textContent, byId("back").textContent] = views(study);
+  magnify.disabled = Boolean(study.reduced);
+  byId("zoom-hint").parentElement.hidden = magnify.disabled;
   syncSaveButton(byId("save-study"), study);
   setFace(reverse);
   viewer.showModal();
@@ -246,6 +270,11 @@ byId("front").onclick = () => setFace(false);
 byId("back").onclick = () => setFace(true);
 byId("save-study").onclick = () => toggleSave(selected);
 byId("close-viewer").onclick = () => viewer.close();
+viewer.onclose = () => {
+  if (savedOnly && document.activeElement === document.body) {
+    (entries.querySelector(".inspect") ?? byId("reset")).focus();
+  }
+};
 viewer.onkeydown = event => {
   if (event.key === "Escape") viewer.close();
 };

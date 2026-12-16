@@ -1,6 +1,6 @@
 # The Rall Collection
 
-A private numismatic archive with a separate educational [showcase](./docs/index.html). The opening edition contains eight original design studies, **not photographs or verified listings of the collection**. Sales enquiries and transactions are separate from the gallery.
+A private numismatic archive with a separate [public gallery](https://wernerrall147.github.io/RallCoinCollection/). The gallery opens on a selection of collection photographs. Use the edition menu to see the original illustrations separately or browse both together. Captions are provisional; the gallery is not a sales listing or appraisal.
 
 ## Preview the gallery
 
@@ -10,13 +10,13 @@ Open `docs/index.html` in a browser, or run this from the repository root:
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-Visit <http://127.0.0.1:8000/>. Search by country, name or motif, filter by type, or select a plate to inspect both sides. Select the image to magnify it and move the pointer or use the arrow keys to pan. Bookmarks stay in the current browser. No install, build, account or external service is required.
+Visit <http://127.0.0.1:8000/>. Search by country, name, year or motif and filter by type. Some plates have a second view; others show only one face or a design detail. Where available, select the image to magnify it and move the pointer or use the arrow keys to pan. Bookmarks from both editions stay in the current browser. No install, build, account or external service is required.
 
 ## View the actual scans privately
 
 Open `coinvault/output/showcase/index.html` on the collection computer. Choose a thumbnail in a coin tray or select **Full scan** to see the whole page. **View A** and **View B** show consecutive banknote scans. Select an image to zoom, use the arrow keys to pan when zoomed or change plates otherwise, and press Escape to close.
 
-The private edition uses the public gallery’s styling, not its illustrations. The page numbers, provisional captions and close-ups are viewing aids, **not verified specimen counts or IDs**. The scans may show serial numbers. Never publish or share this folder.
+The private edition includes the full scan batches. The page numbers, provisional captions and close-ups are viewing aids, **not verified specimen counts or IDs**. The scans may show serial numbers. Never publish or share this folder.
 
 To rebuild on macOS with Swift installed, run this from the repository root:
 
@@ -59,8 +59,12 @@ Rebuild offline with `python3.12 scripts/markets.py`. The input `coinvault/revie
 
 ## GitHub Pages
 
-The public site is self-contained in [docs/](./docs/). [studies.js](./docs/studies.js) holds the illustration captions; [plates/](./docs/plates/) contains the matching artwork. All URLs are relative so the site can run under `/RallCoinCollection/`.
+The site is self-contained in [docs/](./docs/). All asset URLs are relative to `/RallCoinCollection/`. **A push to `main` publishes everything in `docs/`, including unlinked files.**
+
+- [photographs.js](./docs/photographs.js) lists only the public captions and image identifiers for reviewed [WebP copies](./docs/photos/). Use a distinct public name, not a storage or inventory ID. Omit `back` for single views. Keep the first entry and the initial hero in [index.html](./docs/index.html) in sync.
+- Keep the processing log outside the site. Check each final image for serials, background details, metadata and issuer-specific reproduction requirements. Retain credits and size restrictions, including [The Royal Mint’s credit](https://www.royalmint.com/aboutus/policies-and-guidelines/advertising-guidelines/) and the [Bank of Israel’s one-sided catalogue rules](https://www.boi.org.il/media/omlhdkvp/cnotese.pdf). Obtain [SARB permission](https://www.resbank.co.za/content/dam/sarb/publications/other-publications/2026/currency-image-policy.pdf) before adding South African currency photographs.
+- [studies.js](./docs/studies.js) and [plates/](./docs/plates/) are the separate illustration edition. Run `node --test tests/photographs.test.js` to check photo references and WebP metadata. This does not replace visual review.
 
 Before publishing, review repository visibility and history separately. **A Pages source folder and `.gitignore` do not conceal previously tracked files.** Keep private materials out of any public repository. For a clean public copy, transfer only the reviewed gallery folder, without private history.
 
-After approval, in the publishing repository use **Settings → Pages → Deploy from a branch → `main` → `/docs` → Save**. Never serve the repository root or `coinvault/output/`.
+Pages uses **Deploy from a branch → `main` → `/docs`**. Never serve the repository root or `coinvault/output/`.
