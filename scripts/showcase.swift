@@ -1,0 +1,209 @@
+import CoreGraphics
+import CryptoKit
+import Foundation
+import ImageIO
+import UniformTypeIdentifiers
+
+// Only the display fields and rendered pixels leave the review manifest.
+struct Plate: Codable {
+    let kind: String
+    let pages: [Int]
+    let title: String
+    let issuer: String?
+    let caption: String?
+    let cover: Int?
+    let featured: Int?
+    let rotation: Int?
+    var details: Int?
+}
+
+struct Batch: Decodable {
+    let file: String
+    let sha256: String
+    let windows: String?
+    let code: String
+    let label: String
+    let plates: [Plate]
+}
+
+struct Section: Encodable {
+    let code: String
+    let label: String
+    let plates: [Plate]
+}
+
+struct Tray: Decodable {
+    let page: Int
+    let size: [Int]
+    let centers: [[Int]]
+}
+
+struct BuildError: Error, CustomStringConvertible {
+    let description: String
+    init(_ message: String) { description = message }
+}
+
+let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath).resolvingSymlinksInPath()
+let review = root.appendingPathComponent("coinvault/review")
+let site = root.appendingPathComponent("coinvault/output/showcase")
+let images = site.appendingPathComponent("plates")
+
+func localFile(_ folder: URL, _ name: String) throws -> URL {
+    let url = folder.appendingPathComponent(name)
+    guard !name.isEmpty, !name.contains("/"), name != ".", name != "..",
+          url.resolvingSymlinksInPath().deletingLastPathComponent().path == folder.path else {
+        throw BuildError("Expected a local file in \(folder.lastPathComponent): \(name)")
+    }
+    return url
+}
+
+func bitmap(_ width: Int, _ height: Int) throws -> CGContext {
+    guard width > 0, height > 0,
+          let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
+                                  bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else {
+        throw BuildError("Cannot allocate \(width) by \(height) image")
+    }
+    context.interpolationQuality = .high
+    return context
+}
+
+func render(_ page: CGPDFPage, longSide: Int) throws -> CGImage {
+    let bounds = page.getBoxRect(.cropBox)
+    guard bounds.width > 0, bounds.height > 0 else { throw BuildError("Empty PDF page") }
+    let rotated = page.rotationAngle % 180 != 0
+    let factor = CGFloat(longSide) / max(bounds.width, bounds.height)
+    let width = Int(((rotated ? bounds.height : bounds.width) * factor).rounded())
+    let height = Int(((rotated ? bounds.width : bounds.height) * factor).rounded())
+    let context = try bitmap(width, height)
+    let frame = CGRect(x: 0, y: 0, width: width, height: height)
+    context.setFillColor(gray: 1, alpha: 1)
+    context.fill(frame)
+    // Quartz's page transform alone caps scaling at the PDF's size in points.
+    context.scaleBy(x: factor, y: factor)
+    let target = CGRect(x: 0, y: 0, width: CGFloat(width) / factor, height: CGFloat(height) / factor)
+    context.concatenate(page.getDrawingTransform(.cropBox, rect: target, rotate: 0, preserveAspectRatio: true))
+    context.drawPDFPage(page)
+    guard let image = context.makeImage() else { throw BuildError("Cannot render PDF page") }
+    return image
+}
+
+func save(_ image: CGImage, _ name: String) throws {
+    let data = NSMutableData()
+    guard let destination = CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil)
+    else { throw BuildError("Cannot initialise JPEG encoder") }
+    CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: 0.93] as CFDictionary)
+    guard CGImageDestinationFinalize(destination) else { throw BuildError("Could not encode \(name)") }
+    try (data as Data).write(to: images.appendingPathComponent("\(name).jpg"), options: .atomic)
+}
+
+func details(_ image: CGImage, tray: Tray, name: String) throws {
+    guard tray.size.count == 2, let w = tray.size.first, let h = tray.size.last, w > 0, h > 0,
+          abs(CGFloat(image.width) * CGFloat(h) / CGFloat(image.height) - CGFloat(w)) <= 2 else {
+        throw BuildError("Tray grid does not match \(name)")
+    }
+    let scale = CGFloat(max(image.width, image.height)) / CGFloat(max(w, h))
+    for (index, circle) in tray.centers.enumerated() {
+        guard circle.count == 3, (0..<w).contains(circle[0]), (0..<h).contains(circle[1]),
+              (1...min(w, h) / 2).contains(circle[2]) else {
+            throw BuildError("Invalid window \(index + 1) on \(name)")
+        }
+        let x = CGFloat(circle[0]) * CGFloat(image.width) / CGFloat(w)
+        let y = CGFloat(circle[1]) * CGFloat(image.height) / CGFloat(h)
+        let radius = (CGFloat(circle[2]) + 2) * scale
+        let rect = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
+        guard let crop = image.cropping(to: rect.integral) else {
+            throw BuildError("Could not crop \(name) detail \(index + 1)")
+        }
+        try save(crop, "\(name)-detail-\(index + 1)")
+    }
+}
+
+func build(_ batch: Batch, from folder: URL) throws -> Section {
+    let source = try Data(contentsOf: localFile(folder, batch.file))
+    let hash = SHA256.hash(data: source).map { String(format: "%02x", $0) }.joined()
+    guard hash == batch.sha256 else { throw BuildError("Source changed; review \(batch.code) before rebuilding") }
+    guard let provider = CGDataProvider(data: source as CFData), let pdf = CGPDFDocument(provider),
+          pdf.isUnlocked, pdf.numberOfPages > 0 else { throw BuildError("Cannot open \(batch.code)") }
+    let pages = batch.plates.flatMap(\.pages)
+    guard pages.sorted() == Array(1...pdf.numberOfPages) else {
+        throw BuildError("Missing or repeated page reference in \(batch.code)")
+    }
+    var trays: [Tray] = []
+    if let name = batch.windows {
+        trays = try JSONDecoder().decode([Tray].self, from: Data(contentsOf: localFile(review, name)))
+        guard Set(trays.map(\.page)).count == trays.count, trays.allSatisfy({ pages.contains($0.page) }) else {
+            throw BuildError("Check tray page references in \(name)")
+        }
+    }
+    var plates = batch.plates
+    for i in plates.indices {
+        let plate = plates[i]
+        guard (1...2).contains(plate.pages.count), let first = plate.pages.first else {
+            throw BuildError("Expected one scan or two views for \(plate.title)")
+        }
+        let tray = trays.first { $0.page == first }
+        if let tray {
+            guard plate.pages.count == 1, let cover = plate.cover, tray.centers.indices.contains(cover - 1)
+            else { throw BuildError("Missing or invalid cover detail for \(plate.title)") }
+        } else if plate.cover != nil {
+            throw BuildError("Missing tray windows for \(plate.title)")
+        }
+        plates[i].details = tray?.centers.count ?? 0
+        for number in plate.pages {
+            try autoreleasepool {
+                guard let page = pdf.page(at: number) else {
+                    throw BuildError("Cannot read \(batch.code) page \(number)")
+                }
+                let name = "\(batch.code)-\(number)"
+                let image = try render(page, longSide: 2560)
+                try save(image, name)
+                if let tray {
+                    try details(image, tray: tray, name: name)
+                } else if number == first {
+                    try save(render(page, longSide: 640), "\(name)-thumb")
+                }
+            }
+        }
+    }
+    print("\(batch.label): \(pages.count) pages, \(plates.count) plates")
+    return Section(code: batch.code, label: batch.label, plates: plates)
+}
+
+func run() throws {
+    guard CommandLine.arguments.count == 2 else {
+        throw BuildError("From the project root: swift scripts/showcase.swift <folder containing reviewed PDFs>")
+    }
+    let folder = URL(fileURLWithPath: CommandLine.arguments[1]).resolvingSymlinksInPath()
+    let manifest = try Data(contentsOf: review.appendingPathComponent("scans.json"))
+    let batches = try JSONDecoder().decode([Batch].self, from: manifest)
+    guard !batches.isEmpty, Set(batches.map(\.code)).count == batches.count,
+          batches.allSatisfy({ $0.code.range(of: "^[a-z][a-z0-9-]*$", options: .regularExpression) != nil })
+    else { throw BuildError("Expected unique lowercase batch codes") }
+    guard images.resolvingSymlinksInPath().path == images.path else {
+        throw BuildError("The private preview path must not be a symbolic link")
+    }
+    try FileManager.default.createDirectory(at: images, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+    let sections = try batches.map { try build($0, from: folder) }
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.sortedKeys]
+    var js = Data("const batches = ".utf8)
+    js.append(try encoder.encode(sections))
+    let hasMarkets = FileManager.default.fileExists(atPath: root.appendingPathComponent("coinvault/output/markets.html").path)
+    js.append(Data(";\nconst hasMarkets = \(hasMarkets);\n".utf8))
+    try js.write(to: site.appendingPathComponent("plates.js"), options: .atomic)
+    for file in ["mark.svg", "engraving.svg", "gallery.css"] {
+        let bytes = try Data(contentsOf: root.appendingPathComponent("docs/\(file)"))
+        try bytes.write(to: site.appendingPathComponent(file), options: .atomic)
+    }
+    let template = try Data(contentsOf: root.appendingPathComponent("scripts/showcase.html"))
+    try template.write(to: site.appendingPathComponent("index.html"), options: .atomic)
+    print("Private preview: \(site.path)/index.html")
+}
+
+do {
+    try run()
+} catch {
+    FileHandle.standardError.write(Data("Showcase build failed: \(error)\n".utf8))
+    exit(1)
+}

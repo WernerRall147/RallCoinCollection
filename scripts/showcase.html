@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#09231e">
+  <title>The Rall Collection · Private viewing</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./gallery.css">
+  <style>
+    .hero .summary { max-width: 25em; }
+    .hero .primary { gap: 12px; }
+    #turn { display: grid; place-items: center; }
+    #feature-label { width: min(54vw, 220px); }
+    #feature-label .eyebrow { font-size: 10px; }
+    #feature-image.coin, .artwork img.coin, .detail img, #magnify[aria-pressed="false"] img.coin { border-radius: 50%; }
+    .artwork img.coin { aspect-ratio: 1; width: auto; }
+    #feature-image.coin { box-shadow: 0 0 0 1px #eed8aa66; }
+    .catalogue-heading { flex-wrap: wrap; }
+    .toolbar { gap: 8px; }
+    .toolbar .icon { width: 20px; height: 20px; }
+    .card-title { overflow-wrap: anywhere; }
+    #entries .eyebrow { line-height: 1.65; }
+    #entries .card-info { gap: 4px; }
+    .entry .save { z-index: 1; }
+    .about-copy .text-link { display: inline-flex; gap: 9px; color: var(--gold); margin-top: 20px; }
+    #viewer { width: min(94vw, 1130px); }
+    .spread { grid-template-columns: 1.25fr 1fr; }
+    .visual { padding: 26px 0; gap: 14px; }
+    #magnify { position: relative; height: min(57vh, 560px); display: block; }
+    #study-image { position: absolute; left: 50%; top: 50%; user-select: none; pointer-events: none; }
+    .visual-tools, .steps, .actions { display: flex; align-items: center; gap: 12px; }
+    .visual-tools { justify-content: center; }
+    .visual-tools .round { width: 42px; height: 42px; }
+    .hint { text-align: center; padding-inline: 12px; }
+    .details { padding: 52px clamp(24px, 3vw, 46px) 34px; }
+    .details h2 { font-size: clamp(34px, 3.2vw, 48px); }
+    .details .eyebrow { letter-spacing: .16em; }
+    #reference { font-size: 14px; color: var(--muted); margin-top: 16px; }
+    #details { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 18px 0; }
+    .detail {
+      display: grid; place-items: center; min-width: 0; aspect-ratio: 1;
+      background: #eae6db; border: 1px solid transparent; border-radius: 3px;
+    }
+    .detail img { width: 78%; height: auto; aspect-ratio: 1; }
+    .detail:hover { border-color: var(--bronze); }
+    .detail[aria-pressed="true"] { background: var(--forest); }
+    .actions { margin-top: 22px; justify-content: space-between; flex-wrap: wrap; }
+    .steps .round { border-color: #173e3355; color: var(--ink); }
+    .steps .round:disabled { opacity: .35; cursor: default; }
+    #save-study { min-height: 44px; padding-inline: 16px; }
+    #status { margin: 10px 0; font-size: 14px; color: #943f23; }
+    @media (max-width: 850px) {
+      .spread { grid-template-columns: 1fr; }
+      .details { padding: 24px; display: flex; flex-direction: column; }
+      .details:has(.detail) { padding-top: 12px; }
+      #details { order: -1; width: min(100%, 320px); margin: 0 auto 16px; }
+      #magnify { height: min(39dvh, 400px); min-height: 200px; }
+      .visual { padding-block: 36px 14px; gap: 10px; }
+      .details h2 { margin: 8px 0; }
+      .face-controls button { min-width: 88px; }
+      .actions { margin-top: 16px; }
+      .steps { gap: 6px; }
+    }
+    @media (max-width: 560px) {
+      .views { display: none; }
+      .filters { flex: 1; justify-content: space-between; gap: 5px; }
+      .filters sup { display: inline; margin-left: 1px; }
+      .filters button { min-height: 48px; }
+      #save-study { padding-inline: 12px; font-size: 13px; }
+      .details { padding: 20px; }
+    }
+    @media (max-width: 370px) {
+      .filters sup { display: none; }
+      .face-controls button { min-width: 74px; }
+    }
+  </style>
+  <script src="./plates.js"></script>
+</head>
+<body id="showcase">
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m12 0 1.5 8.6 6-4.1-4.1 6 8.6 1.5-8.6 1.5 4.1 6-6-4.1L12 24l-1.5-8.6-6 4.1 4.1-6L0 12l8.6-1.5-4.1-6 6 4.1Z"/></symbol>
+    <symbol id="lens" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="bookmark" viewBox="0 0 24 24"><path d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-4.5L5 21Z"/></symbol>
+  </svg>
+  <a class="skip" href="#catalogue">Skip to catalogue</a>
+  <header>
+    <div class="wrap masthead">
+      <a class="brand" href="#showcase"><img src="./mark.svg" width="50" height="50" alt=""><span>Rall<small>Numismatics</small></span></a>
+      <nav aria-label="Main"><a href="#showcase">Showcase</a><a href="#catalogue">Catalogue</a><a href="#about">About</a></nav>
+      <div class="utilities">
+        <button id="find" class="icon-button" aria-label="Search catalogue"><svg class="icon"><use href="#lens"/></svg></button>
+        <button id="saved" aria-pressed="false" aria-label="Saved plates"><svg class="icon"><use href="#bookmark"/></svg><span>Saved</span><span id="saved-count">0</span></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="wrap exhibition">
+        <div class="intro">
+          <p class="eyebrow flourish"><svg class="icon"><use href="#star"/></svg>Private viewing · Scan edition</p>
+          <h1 id="title">The Rall <em>Collection</em></h1>
+          <p class="summary">Two decades of collecting, from the coin trays of Southern Africa to paper money from around the world.</p>
+          <a class="primary" href="#catalogue">Explore catalogue <svg class="icon down"><use href="#arrow"/></svg></a>
+        </div>
+        <div class="feature" role="group" aria-label="Collection highlights">
+          <div class="mount">
+            <div class="dial" aria-hidden="true">
+              <svg class="icon"><use href="#star"/></svg><svg class="icon"><use href="#star"/></svg>
+              <svg class="icon"><use href="#star"/></svg><svg class="icon"><use href="#star"/></svg>
+            </div>
+            <button id="inspect-feature" aria-haspopup="dialog"><img id="feature-image" fetchpriority="high" alt=""></button>
+            <button class="round" id="turn" aria-label="Inspect highlight" aria-haspopup="dialog"><svg class="icon"><use href="#lens"/></svg></button>
+          </div>
+          <div class="feature-controls">
+            <button id="previous" class="round" aria-label="Previous highlight"><svg class="icon left"><use href="#arrow"/></svg></button>
+            <button id="feature-label" aria-live="polite" aria-haspopup="dialog"><span class="eyebrow"></span><span></span></button>
+            <button id="next" class="round" aria-label="Next highlight"><svg class="icon"><use href="#arrow"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalogue" class="wrap catalogue" tabindex="-1" aria-labelledby="catalogue-title">
+      <div class="catalogue-heading">
+        <h2 id="catalogue-title">The catalogue</h2>
+        <button id="show-all" class="text-link" hidden>Show all plates</button>
+        <div class="tools">
+          <label class="search-box"><svg class="icon"><use href="#lens"/></svg><input type="search" id="query" aria-label="Search scans" placeholder="Country, value or tray"></label>
+          <label class="sort">
+            <select aria-label="Sort plates" id="order">
+              <option value="curated">Highlights first</option><option value="scan">Scan order</option>
+              <option value="issuer">Country A–Z</option><option value="title">Title A–Z</option>
+            </select>
+            <svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </label>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Filter plates">
+          <button data-kind="">All plates <sup></sup></button>
+          <button data-kind="Coin">Coins <sup></sup></button>
+          <button data-kind="Banknote">Banknotes <sup></sup></button>
+          <button data-kind="Mint set">Mint set <sup></sup></button>
+        </div>
+        <div class="views" role="group" aria-label="View">
+          <button class="icon-button" id="grid" aria-label="Grid view" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button>
+          <button class="icon-button" id="list" aria-label="List view" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12"/></svg></button>
+        </div>
+      </div>
+      <p id="count" role="status" class="sr-only"></p>
+      <p id="status" role="alert"></p>
+      <ol id="entries" aria-label="Scanned plates"></ol>
+      <div class="empty" hidden id="empty"><h3>No plates in this view</h3><p>Try another search or bookmark a plate to save it here.</p><button id="clear" class="text-link">Show the full catalogue</button></div>
+      <noscript>Enable JavaScript to open the private catalogue.</noscript>
+    </section>
+    <section id="about" class="about" aria-labelledby="about-title">
+      <div class="wrap">
+        <div><p class="eyebrow flourish"><svg class="icon"><use href="#star"/></svg>Collector’s note</p><h2 id="about-title">Reading the plates</h2></div>
+        <div class="about-copy">
+          <p id="scope"></p>
+          <p>Each tray opens on a detail. Choose another close-up, or open the whole scan to see its neighbours. The same coin can appear on more than one page.</p>
+          <p>Banknote views are paired in scan order. Names and pairings are provisional. Each plate refers to its source pages, not an authenticated or individually valued object.</p>
+          <p>This edition is for private review. Keep the scans and the captions out of the public gallery.</p>
+          <a id="markets" class="text-link" href="../markets.html" hidden>Private market research <svg class="icon"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap"><span>Rall Numismatics</span><a href="#showcase">Back to top <svg class="icon up"><use href="#arrow"/></svg></a></div></footer>
+  <template id="card">
+    <li class="entry">
+      <button class="inspect" aria-haspopup="dialog">
+        <span class="artwork"><span class="number"></span><img loading="lazy" alt=""></span>
+        <span class="card-info"><span class="eyebrow"></span><span class="card-title"></span><span class="motif"></span></span>
+        <svg class="icon diagonal"><use href="#arrow"/></svg>
+      </button>
+      <button class="save icon-button"><svg class="icon"><use href="#bookmark"/></svg></button>
+    </li>
+  </template>
+  <dialog id="viewer" aria-labelledby="plate-title">
+    <div class="viewer-bar"><button class="round" id="close-viewer" aria-label="Close plate" autofocus><svg class="icon" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+    <div class="spread">
+      <div class="visual">
+        <button id="magnify" aria-label="Magnify scan" aria-describedby="hint" aria-pressed="false"><img id="study-image" alt="" draggable="false"></button>
+        <div class="visual-tools">
+          <div class="face-controls" role="group" aria-label="Scan view"><button id="first"></button><button id="second"></button></div>
+          <button id="rotate" class="round" aria-label="Rotate clockwise" title="Rotate 90°"><svg class="icon" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M15 10h6V4"/></svg></button>
+        </div>
+        <p class="hint" id="hint" role="status"></p>
+      </div>
+      <div class="details">
+        <p class="eyebrow" id="plate-type"></p>
+        <h2 id="plate-title" aria-live="polite"></h2>
+        <p id="study-note"></p>
+        <div id="details" role="group" aria-label="Coin close-ups"></div>
+        <p id="reference" aria-live="polite"></p>
+        <div class="actions">
+          <button class="primary save" id="save-study"><svg class="icon"><use href="#bookmark"/></svg><span></span></button>
+          <div class="steps">
+            <button id="prev-plate" class="round" aria-label="Previous plate"><svg class="icon left"><use href="#arrow"/></svg></button>
+            <button id="next-plate" class="round" aria-label="Next plate"><svg class="icon"><use href="#arrow"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <div id="notice" role="status"></div>
+  <script>
+    "use strict";
+    const get = id => document.getElementById(id);
+    const plates = batches.flatMap(batch => batch.plates.map(plate => ({
+      ...plate, id: `${batch.code}-${plate.pages[0]}`, batch: batch.code, label: batch.label
+    })));
+    const picks = plates.filter(plate => plate.featured).sort((a,b) => a.featured - b.featured);
+    const featured = picks.length ? picks : plates;
+    const filters = document.querySelectorAll("[data-kind]");
+    const viewer = get("viewer");
+    const stage = get("magnify");
+    const image = get("study-image");
+    const key = "rall.private.plates";
+    let kind = "", savedOnly = false, results = [], highlight = 0;
+    let current, sequence, detail, fullTray, rotation, zoom, panX, panY;
+    let saved = new Set();
+
+    function storageWarning(error) {
+      if (!(error instanceof SyntaxError) && !["QuotaExceededError", "SecurityError"].includes(error.name)) throw error;
+      (viewer.open ? viewer : document.body).append(get("notice"));
+      get("notice").textContent = "Bookmarks could not be stored or restored. This list is for this visit only.";
+      setTimeout(() => { get("notice").textContent = ""; }, 5000);
+    }
+    try {
+      const ids = JSON.parse(localStorage.getItem(key) ?? "[]");
+      if (!Array.isArray(ids)) throw new SyntaxError("Invalid bookmarks");
+      saved = new Set(plates.filter(p => ids.includes(p.id)).map(p => p.id));
+    } catch (error) { storageWarning(error); }
+
+    function saveButton(button, plate) {
+      const active = saved.has(plate.id);
+      button.setAttribute("aria-pressed", active);
+      button.setAttribute("aria-label", active ? `Remove ${plate.title} from saved` : `Save ${plate.title}`);
+      if (button.id === "save-study") button.querySelector("span").textContent = active ? "Saved" : "Save plate";
+      button.onclick = () => {
+        if (active) saved.delete(plate.id);
+        else saved.add(plate.id);
+        try { localStorage.setItem(key, JSON.stringify([...saved])); }
+        catch (error) { storageWarning(error); }
+        get("saved-count").textContent = saved.size;
+        if (viewer.open) saveButton(get("save-study"), plate);
+        if (savedOnly) {
+          render();
+          if (!viewer.open) (get("entries").querySelector(".save") ?? get("clear")).focus();
+        } else {
+          const cardButton = get(`save-${plate.id}`);
+          if (cardButton) saveButton(cardButton, plate);
+        }
+      };
+    }
+
+    function reference(plate) {
+      return `${plate.label} · ${plate.pages.length > 1 ? "Pages" : "Page"} ${plate.pages.join("–")}`;
+    }
+    function label(plate) {
+      if (plate.details) return `${plate.details} close-ups`;
+      return [plate.issuer, plate.kind].filter(Boolean).join(" · ");
+    }
+    function cover(img, plate) {
+      img.classList.toggle("coin", Boolean(plate.cover));
+      img.src = `./plates/${plate.id}-${plate.cover ? "detail-" + plate.cover : "thumb"}.jpg`;
+      img.onerror = () => { get("status").textContent = `Could not load the cover for ${reference(plate)}.`; };
+    }
+    function feature(step) {
+      highlight = (highlight + step + featured.length) % featured.length;
+      const plate = featured[highlight];
+      cover(get("feature-image"), plate);
+      get("inspect-feature").setAttribute("aria-label", `Inspect ${plate.title}`);
+      get("feature-label").firstElementChild.textContent = plate.issuer ?? (plate.cover ? `Detail ${plate.cover}` : plate.kind);
+      get("feature-label").lastElementChild.textContent = plate.title;
+    }
+    get("previous").onclick = () => feature(-1);
+    get("next").onclick = () => feature(1);
+    get("inspect-feature").onclick = get("feature-label").onclick = get("turn").onclick =
+      () => inspect(featured[highlight], featured);
+
+    function card(plate) {
+      const el = get("card").content.firstElementChild.cloneNode(true);
+      el.querySelector(".number").textContent = `No. ${String(plates.indexOf(plate) + 1).padStart(2, "0")}`;
+      cover(el.querySelector("img"), plate);
+      el.querySelector(".eyebrow").textContent = label(plate);
+      el.querySelector(".card-title").textContent = plate.title;
+      el.querySelector(".motif").textContent = reference(plate);
+      el.querySelector(".inspect").onclick = () => inspect(plate, results);
+      const button = el.querySelector(".save");
+      button.id = `save-${plate.id}`;
+      saveButton(button, plate);
+      return el;
+    }
+    function normal(text) {
+      return text.normalize("NFD").replace(/\p{M}|,/gu, "").toLowerCase().trim();
+    }
+    function render() {
+      const term = normal(get("query").value);
+      const matches = plates.filter(p => (!savedOnly || saved.has(p.id)) &&
+        normal([p.title, p.issuer, p.kind, reference(p), p.caption].join(" ")).includes(term));
+      const filtered = category => matches.filter(p => !category || p.kind === category);
+      for (const button of filters) {
+        button.querySelector("sup").textContent = filtered(button.dataset.kind).length;
+        button.setAttribute("aria-pressed", kind === button.dataset.kind);
+      }
+      results = filtered(kind);
+      const order = get("order").value;
+      if (order === "curated") results.sort((a,b) => (a.featured ?? plates.length + 1) - (b.featured ?? plates.length + 1));
+      if (order === "title" || order === "issuer") {
+        results.sort((a,b) => (a[order] ?? "ZZZ").localeCompare(b[order] ?? "ZZZ", "en", {numeric:true}));
+      }
+      get("entries").replaceChildren(...results.map(card));
+      get("empty").hidden = results.length !== 0;
+      get("count").textContent = `${results.length} ${results.length === 1 ? "plate" : "plates"} shown`;
+      get("catalogue-title").textContent = savedOnly ? "Saved plates" : "The catalogue";
+      get("saved").setAttribute("aria-pressed", savedOnly);
+      get("saved-count").textContent = saved.size;
+      get("show-all").hidden = !savedOnly;
+    }
+    function browse(onlySaved = false) {
+      savedOnly = onlySaved;
+      kind = get("query").value = "";
+      render();
+      get("catalogue").focus({preventScroll:true});
+      get("catalogue").scrollIntoView();
+    }
+    for (const button of filters) button.onclick = () => { kind = button.dataset.kind; render(); };
+    get("saved").onclick = () => browse(!savedOnly);
+    get("find").onclick = () => { browse(); get("query").focus({preventScroll:true}); };
+    get("clear").onclick = get("show-all").onclick = () => browse();
+    get("order").onchange = get("query").oninput = render;
+    for (const mode of ["list", "grid"]) {
+      get(mode).onclick = () => {
+        get("entries").classList.toggle("list", mode === "list");
+        get("grid").setAttribute("aria-pressed", mode === "grid");
+        get("list").setAttribute("aria-pressed", mode === "list");
+      };
+    }
+
+    function inspect(plate, group) {
+      current = plate;
+      sequence = group;
+      detail = plate.cover;
+      get("plate-type").textContent = plate.issuer ? `${plate.issuer} · ${plate.kind}` : "Coin scans";
+      get("plate-title").textContent = plate.title;
+      get("study-note").textContent = plate.caption ?? (plate.details
+        ? "Choose a detail below, or open the full scan to see the whole tray."
+        : plate.pages.length === 2 ? "Two consecutive scans, paired for review. The identification and pairing are provisional."
+        : "This scan is shown in full. Magnify the page to examine individual details.");
+      get("first").textContent = plate.details ? "Detail" : "View A";
+      get("second").textContent = plate.details ? "Full scan" : "View B";
+      get("first").parentElement.hidden = !plate.details && plate.pages.length < 2;
+      get("details").hidden = !plate.details;
+      get("details").replaceChildren();
+      for (let i = 1; i <= plate.details; i++) {
+        const button = document.createElement("button");
+        button.className = "detail";
+        button.setAttribute("aria-label", `Detail ${i}`);
+        const img = new Image();
+        img.alt = "";
+        img.src = `./plates/${plate.id}-detail-${i}.jpg`;
+        button.append(img);
+        button.onclick = event => {
+          detail = i;
+          setView(false);
+          if (event.detail) viewer.scrollTop = 0;
+        };
+        get("details").append(button);
+      }
+      for (const button of document.querySelectorAll(".steps button")) button.disabled = group.length < 2;
+      saveButton(get("save-study"), plate);
+      if (!viewer.open) viewer.showModal();
+      viewer.scrollTop = 0;
+      setView(false);
+    }
+    function move(step) {
+      const index = (sequence.indexOf(current) + step + sequence.length) % sequence.length;
+      inspect(sequence[index], sequence);
+    }
+    function setView(other) {
+      fullTray = Boolean(current.details && other);
+      rotation = current.rotation ?? 0;
+      const closeup = Boolean(current.details && !other);
+      const page = current.pages[other && !current.details ? 1 : 0];
+      const id = closeup ? `${current.id}-detail-${detail}` : `${current.batch}-${page}`;
+      const text = `${current.label} · Page ${page}` + (closeup ? ` · Detail ${detail} of ${current.details}` : "");
+      get("reference").textContent = text;
+      get("first").setAttribute("aria-pressed", !other);
+      get("second").setAttribute("aria-pressed", other);
+      get("details").querySelectorAll("button").forEach((button, i) =>
+        button.setAttribute("aria-pressed", closeup && detail === i + 1));
+      image.alt = `${current.title} · ${text}`;
+      image.classList.toggle("coin", closeup);
+      image.src = `./plates/${id}.jpg`;
+      setZoom(false);
+    }
+    function position() {
+      if (!image.naturalWidth || !viewer.open) return;
+      const sideways = rotation % 180 !== 0;
+      const w = stage.clientWidth, h = stage.clientHeight;
+      const x = sideways ? image.naturalHeight : image.naturalWidth;
+      const y = sideways ? image.naturalWidth : image.naturalHeight;
+      const fit = Math.min(w * .91 / x, h * .98 / y);
+      const factor = zoom ? (fullTray ? 5 : 2.4) : 1;
+      const dx = (.5 - panX) * Math.max(0, x * fit * factor - w);
+      const dy = (.5 - panY) * Math.max(0, y * fit * factor - h);
+      image.style.width = `${image.naturalWidth * fit}px`;
+      image.style.height = `${image.naturalHeight * fit}px`;
+      image.style.transform = `translate(-50%, -50%) translate(${dx}px, ${dy}px) rotate(${rotation}deg) scale(${factor})`;
+    }
+    function setZoom(active) {
+      zoom = active;
+      panX = panY = .5;
+      stage.setAttribute("aria-pressed", active);
+      get("hint").textContent = active ? "Move or use arrow keys · Select to reset" : "Select the scan to magnify";
+      position();
+    }
+    const clamp = n => Math.max(0, Math.min(1, n));
+    function pan(event) {
+      if (!zoom) return;
+      const box = stage.getBoundingClientRect();
+      panX = clamp((event.clientX - box.left) / box.width);
+      panY = clamp((event.clientY - box.top) / box.height);
+      position();
+    }
+    image.onload = position;
+    image.onerror = () => { get("hint").textContent = "This scan is unavailable. Check the private preview files."; };
+    new ResizeObserver(position).observe(stage);
+    stage.onclick = event => { setZoom(!zoom); if (event.detail) pan(event); };
+    stage.onpointermove = pan;
+    get("rotate").onclick = () => { rotation = (rotation + 90) % 360; setZoom(false); };
+    get("prev-plate").onclick = () => move(-1);
+    get("next-plate").onclick = () => move(1);
+    get("first").onclick = () => setView(false);
+    get("second").onclick = () => setView(true);
+    get("close-viewer").onclick = () => viewer.close();
+    viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
+    viewer.onkeydown = event => {
+      if (event.key === "Escape") viewer.close();
+      if (!event.key.startsWith("Arrow")) return;
+      const dx = Number(event.key === "ArrowRight") - Number(event.key === "ArrowLeft");
+      const dy = Number(event.key === "ArrowDown") - Number(event.key === "ArrowUp");
+      if (zoom) {
+        event.preventDefault();
+        panX = clamp(panX + dx * .15);
+        panY = clamp(panY + dy * .15);
+        position();
+      } else if (dx) {
+        event.preventDefault();
+        move(dx);
+      }
+    };
+    get("scope").textContent = `${plates.reduce((n,p) => n + p.pages.length, 0)} scanned pages, arranged as ${plates.length} plates. These are views of the collection, not a count of distinct specimens.`;
+    get("markets").hidden = !hasMarkets;
+    feature(0);
+    render();
+  </script>
+</body>
+</html>

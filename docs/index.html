@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09231e">
+  <meta name="description" content="Explore the Rall Collection through original illustrations of coin, banknote and mint set designs from Southern Africa and beyond.">
+  <title>The Rall Collection · Numismatics</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./gallery.css">
+  <script defer src="./studies.js"></script>
+  <script defer src="./gallery.js"></script>
+</head>
+<body id="showcase">
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="bookmark" viewBox="0 0 24 24"><path d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-4.5L5 21Z"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.4"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="flip" viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 0 1 15-2l1.5 2M21 4v5h-5M20 15a8.5 8.5 0 0 1-15 2l-1.5-2M3 20v-5h5"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="m12 0 1.5 8.6 6-4.1-4.1 6 8.6 1.5-8.6 1.5 4.1 6-6-4.1L12 24l-1.5-8.6-6 4.1 4.1-6L0 12l8.6-1.5-4.1-6 6 4.1Z"/>
+    </symbol>
+  </svg>
+  <a class="skip" href="#catalogue">Skip to catalogue</a>
+  <header>
+    <div class="wrap masthead">
+      <a class="brand" href="#showcase" aria-label="Rall Numismatics home">
+        <img src="./mark.svg" width="50" height="50" alt="">
+        <span>Rall<small>Numismatics</small></span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#showcase">Showcase</a>
+        <a href="#catalogue" id="catalogue-link">Catalogue</a>
+        <a href="#about">About</a>
+      </nav>
+      <div class="utilities">
+        <button id="find" class="icon-button" aria-label="Search catalogue"><svg class="icon"><use href="#search"/></svg></button>
+        <button id="saved" aria-label="Show saved studies" aria-pressed="false">
+          <svg class="icon"><use href="#bookmark"/></svg>
+          <span>Saved</span><span id="saved-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="wrap exhibition">
+        <div class="intro">
+          <p class="eyebrow flourish"><svg class="icon"><use href="#star"/></svg>Private numismatic archive</p>
+          <h1 id="title">The Rall <em>Collection</em></h1>
+          <p class="summary">Coins, banknotes and mint sets from Southern Africa and beyond, gathered over two decades.</p>
+          <a class="primary" href="#catalogue" id="explore">Explore catalogue <svg class="icon down"><use href="#arrow"/></svg></a>
+        </div>
+        <div class="feature" role="group" aria-label="Featured illustrations" aria-roledescription="carousel">
+          <div class="mount">
+            <div class="dial" aria-hidden="true">
+              <svg class="icon"><use href="#star"/></svg>
+              <svg class="icon"><use href="#star"/></svg>
+              <svg class="icon"><use href="#star"/></svg>
+              <svg class="icon"><use href="#star"/></svg>
+            </div>
+            <button id="inspect-feature" aria-haspopup="dialog" aria-label="Inspect Cape of Good Hope">
+              <img id="feature-image" src="./plates/cape.webp" fetchpriority="high" width="1280" height="1280" alt="Illustration of a sailing ship in gold-toned relief">
+            </button>
+            <button class="round" id="turn" title="Flip illustration" aria-label="Flip illustration" aria-pressed="false">
+              <svg class="icon"><use href="#flip"/></svg>
+            </button>
+          </div>
+          <div class="feature-controls">
+            <button id="previous" class="round" aria-label="Previous illustration"><svg class="icon left"><use href="#arrow"/></svg></button>
+            <button id="feature-label" aria-live="polite" aria-atomic="true" aria-haspopup="dialog">
+              <span class="eyebrow">Illustration 01</span>
+              <span>Cape of Good Hope</span>
+            </button>
+            <button id="next" class="round" aria-label="Next illustration"><svg class="icon"><use href="#arrow"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap catalogue" id="catalogue" aria-labelledby="catalogue-title" tabindex="-1">
+      <div class="catalogue-heading">
+        <h2 id="catalogue-title">The catalogue</h2>
+        <button id="show-all" class="text-link" hidden>View all studies</button>
+        <div class="tools">
+          <label class="search-box">
+            <svg class="icon"><use href="#search"/></svg>
+            <input type="search" id="query" placeholder="Name or country" aria-label="Search by name, country or motif">
+          </label>
+          <label class="sort">
+            <select aria-label="Sort studies" id="order">
+              <option value="number">Plate number</option>
+              <option value="title">Title A–Z</option>
+              <option value="country">Country A–Z</option>
+            </select>
+            <svg class="icon"><use href="#chevron"/></svg>
+          </label>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Filter by type">
+          <button data-kind="" aria-pressed="true">All studies <sup></sup></button>
+          <button data-kind="Coin" aria-pressed="false">Coins <sup></sup></button>
+          <button data-kind="Banknote" aria-pressed="false">Banknotes <sup></sup></button>
+          <button data-kind="Mint set" aria-pressed="false">Mint sets <sup></sup></button>
+        </div>
+        <div class="views" role="group" aria-label="Catalogue view">
+          <button class="icon-button" id="grid-view" aria-label="Grid view" aria-pressed="true"><svg class="icon"><use href="#grid"/></svg></button>
+          <button class="icon-button" id="list-view" aria-label="List view" aria-pressed="false"><svg class="icon"><use href="#list"/></svg></button>
+        </div>
+      </div>
+      <p id="result-count" class="sr-only" role="status"></p>
+      <ol id="entries" aria-label="Illustrated design studies"></ol>
+      <div class="empty" id="empty" hidden>
+        <h3></h3>
+        <p></p>
+        <button class="text-link" id="reset"></button>
+      </div>
+      <noscript>Enable JavaScript to browse the illustrated catalogue and inspect both sides of each study.</noscript>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-title">
+      <div class="wrap">
+        <div>
+          <p class="eyebrow flourish"><svg class="icon"><use href="#star"/></svg>Collector’s note</p>
+          <h2 id="about-title">About the collection</h2>
+        </div>
+        <div class="about-copy">
+          <p>Over roughly twenty years, the Rall Collection has brought together South African and world coins, paper currency and mint sets. Look closely at a rim, a line of rigging or the fine loops around a banknote and you’ll see what keeps a collector looking.</p>
+          <p>This opening edition features original illustrations, not photographs of the private holdings. The countries describe the subjects of the designs. These studies are not appraisals or offers for sale.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap"><span>Rall Numismatics</span><a href="#showcase">Back to top <svg class="icon up"><use href="#arrow"/></svg></a></div>
+  </footer>
+
+  <template id="card">
+    <li class="entry">
+      <button class="inspect" aria-haspopup="dialog">
+        <span class="artwork">
+          <span class="number"></span>
+          <img alt="" loading="lazy" width="480" height="480">
+        </span>
+        <span class="card-info">
+          <span class="eyebrow"></span>
+          <span class="card-title"></span>
+          <span class="motif"></span>
+        </span>
+        <svg class="icon diagonal"><use href="#arrow"/></svg>
+      </button>
+      <button class="save icon-button" aria-pressed="false"><svg class="icon"><use href="#bookmark"/></svg></button>
+    </li>
+  </template>
+
+  <dialog id="viewer" aria-labelledby="study-title">
+    <div class="viewer-bar">
+      <button class="round" id="close-viewer" aria-label="Close study" autofocus><svg class="icon"><use href="#close"/></svg></button>
+    </div>
+    <div class="spread">
+      <div class="visual">
+        <button id="magnify" aria-pressed="false" aria-label="Magnify illustration" aria-describedby="zoom-hint">
+          <img id="study-image" alt="">
+        </button>
+        <div class="face-controls" role="group" aria-label="Side">
+          <button id="front" aria-pressed="true">Obverse</button>
+          <button id="back" aria-pressed="false">Reverse</button>
+        </div>
+        <p class="hint"><svg class="icon"><use href="#search"/></svg><span id="zoom-hint"></span></p>
+      </div>
+      <div class="details">
+        <p class="eyebrow" id="study-number"></p>
+        <h2 id="study-title"></h2>
+        <p id="study-note"></p>
+        <dl>
+          <div><dt>Format</dt><dd id="study-kind"></dd></div>
+          <div><dt>Country</dt><dd id="study-country"></dd></div>
+          <div><dt>Motif</dt><dd id="study-motif"></dd></div>
+        </dl>
+        <button id="save-study" class="save primary" aria-pressed="false">
+          <svg class="icon"><use href="#bookmark"/></svg><span>Save study</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+  <div id="notice" role="status"></div>
+</body>
+</html>
