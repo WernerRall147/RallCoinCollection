@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1120 650" preserveAspectRatio="none">
+  <defs>
+    <path id="line" d="M-80 520C202 751 396 264 763 323S1024 98 1295 129"/>
+    <g id="lines">
+      <use xlink:href="#line"/>
+      <use xlink:href="#line" transform="rotate(.55 680 323) translate(0 4)"/>
+      <use xlink:href="#line" transform="rotate(1.1 680 323) translate(0 8)"/>
+      <use xlink:href="#line" transform="rotate(1.65 680 323) translate(0 12)"/>
+    </g>
+    <g id="fan">
+      <use xlink:href="#lines"/>
+      <use xlink:href="#lines" transform="rotate(2.2 680 323) translate(0 16)"/>
+      <use xlink:href="#lines" transform="rotate(4.4 680 323) translate(0 32)"/>
+      <use xlink:href="#lines" transform="rotate(6.6 680 323) translate(0 48)"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#d2bc83" stroke-width=".7">
+    <use xlink:href="#fan" transform="rotate(-15 680 323) translate(0 -112)"/>
+    <use xlink:href="#fan" transform="rotate(-6.2 680 323) translate(0 -48)"/>
+    <use xlink:href="#fan" transform="rotate(2.6 680 323) translate(0 16)"/>
+    <use xlink:href="#fan" transform="rotate(11.4 680 323) translate(0 80)"/>
+    <use xlink:href="#fan" transform="rotate(20.2 680 323) translate(0 144)"/>
+    <use xlink:href="#fan" transform="rotate(29 680 323) translate(0 208)"/>
+  </g>
+</svg>

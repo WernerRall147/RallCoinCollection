@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>World markets · Private research</title>
+  <style>
+    :root { font: 16px/1.55 "Avenir Next", Arial, sans-serif; color: #18302b; background: #f7f5ee; }
+    * { box-sizing: border-box; }
+    body, h1, h2, h3, p, dl, dd { margin: 0; }
+    header, footer { background: #09231e; color: #faf8ef; }
+    .wrap { width: min(91%, 1180px); margin: auto; }
+    header .wrap { padding: 50px 0 38px; }
+    .kicker, th, label, legend { font-weight: 600; }
+    .kicker, th { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; }
+    .kicker, nav a, footer a { color: #e6c88c; }
+    h1, h2, h3 { font: 400 clamp(32px, 4vw, 56px)/1.1 Baskerville, Georgia, serif; margin-bottom: 16px; }
+    h1 { margin-top: 12px; }
+    h2 { font-size: clamp(28px, 3vw, 40px); }
+    h3 { font-size: 25px; }
+    p + p { margin-top: 10px; }
+    nav { display: flex; gap: 12px 25px; flex-wrap: wrap; margin-top: 24px; font-size: 14px; }
+    a { color: #1e5c50; text-underline-offset: 3px; }
+    section { margin: 38px 0 54px; scroll-margin-top: 85px; }
+    .filter { position: sticky; top: 0; z-index: 1; background: #f7f5ee; border-bottom: 1px solid #cecebf; padding: 13px 0; }
+    .filter label { display: flex; gap: 18px; align-items: center; }
+    select, input { padding: 9px; background: white; border: 1px solid #b6b9ae; color: inherit; font: inherit; font-size: 16px; border-radius: 3px; }
+    select { max-width: 65%; }
+    article, fieldset { background: #fffdf7; border: 1px solid #d5d3c4; padding: clamp(14px, 2.5vw, 32px); }
+    article { border-left: 4px solid #9c763b; margin-top: 18px; }
+    .bar { display: grid; gap: 10px; grid-template-columns: minmax(88px, 130px) 1fr auto; align-items: center; margin: 14px 0; font-size: 15px; }
+    meter { width: 100%; height: 26px; accent-color: #245c4c; min-width: 0; }
+    meter::-webkit-meter-optimum-value { background: #245c4c; }
+    .table { overflow-x: auto; margin-top: 22px; }
+    table { border-collapse: collapse; text-align: left; width: 100%; min-width: 800px; font-size: 15px; }
+    th { color: #78551e; }
+    td, th { padding: 12px; vertical-align: top; border-bottom: 1px solid #dad8cb; }
+    tbody, fieldset { break-inside: avoid; }
+    td { background: #fffdf7; }
+    .comment td { background: #eeece2; padding-block: 10px; font-size: 14px; }
+    small { display: block; font-size: 13px; margin-top: 4px; color: #525e56; }
+    #sales td:nth-child(n+3), .bar, dd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #routes table { table-layout: fixed; }
+    #routes td { overflow-wrap: anywhere; }
+    li { margin: 12px 0; }
+    ul, ol { padding-left: 21px; }
+    .choices { display: grid; gap: 16px; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 26px; }
+    .cost { margin-top: 18px; max-width: 350px; }
+    label { display: block; font-size: 14px; }
+    input { display: block; min-width: 0; width: 100%; margin: 4px 0 14px; }
+    input[readonly] { background: #efeee8; }
+    input:user-invalid { border-color: #983918; }
+    fieldset { margin: 0; min-width: 0; padding-top: 15px; }
+    legend { padding: 0 10px; color: #79551e; }
+    dl div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; border-top: 1px solid #dedbcf; padding: 8px 0; font-size: 14px; }
+    dd { font-weight: bold; }
+    .warning { color: #953d22; font-size: 14px; }
+    footer .wrap { padding-block: 26px; font-size: 14px; }
+    @media (max-width: 840px) {
+      .choices { grid-template-columns: 1fr; }
+      .bar { grid-template-columns: 1fr auto; }
+      meter { grid-row: 2; grid-column: 1 / -1; }
+    }
+    @media print {
+      nav, .filter { display: none; }
+      .wrap { width: 100%; }
+      .table { overflow: visible; }
+      table { min-width: 0; }
+      body, td, small, th, header, footer { font-size: 9pt; color: black; background: white; }
+      #sales td:nth-child(n+3) { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="wrap">
+    <p class="kicker">Rall Numismatics · Private research · $date</p>
+    <h1>World markets</h1>
+    <p>$results documented results · $items inventory records · $issuers issuers · $undated dates still open</p>
+    <p>These are prices for other pieces, not valuations of your holdings. No private transaction is inferred.</p>
+    <nav aria-label="Report sections">
+      <a href="#compare">Home vs abroad</a><a href="#calculator">Compare offers</a>
+      <a href="#sales">Sold prices</a><a href="#routes">Research routes</a><a href="#leads">Excluded evidence</a>
+    </nav>
+  </div></header>
+  <main class="wrap">
+    <div class="filter"><label>Filter evidence <select id="issuer"><option value="">All issuers</option>$filters</select></label></div>
+    <section id="compare">
+      <h2>Does the issuing market pay more?</h2>
+      <p>Compare the highest documented hammer per market only for the same issue, variety and grade. The auction location does not establish where the buyer lives. A small sample can suggest where to ask for bids, not a reliable country premium.</p>
+      $chart
+      <p class="none" hidden>No matched home and overseas sales in this sample. Ask for written quotes instead.</p>
+    </section>
+    <section id="calculator">
+      <h2>What would you keep?</h2>
+      <p>Compare offers for the <strong>same physical item or lot</strong>. Use a cash bid or hammer, never the buyer’s invoice. Enter actual settlement rates and seller fees, not the historical exchange rates below. Enter zero only for a known zero. Inputs stay on this page and are not saved.</p>
+      <label class="cost">All-in acquisition cost (ZAR, if known)
+        <input id="cost" type="number" min="0" step="0.01" placeholder="Unknown">
+      </label>
+      <p class="warning" id="cost-error" hidden>Use a non-negative cost with at most two decimals, or leave blank.</p>
+      <div class="choices"></div>
+      <template id="offer">
+        <fieldset>
+          <legend></legend>
+          <label>Offer (in quote currency)<input class="gross" type="number" min="0.01" step="0.01" required></label>
+          <label>ZAR paid per currency unit<input class="rate" type="number" min="0.000001" step="any" required></label>
+          <label>Total seller deductions (%)<input class="fee" type="number" min="0" max="99.99" step="0.01" required></label>
+          <label>Other costs (ZAR)<input class="fixed" type="number" min="0" step="0.01" required></label>
+          <div aria-live="polite">
+            <p class="warning"></p>
+            <dl>
+              <div><dt>Net proceeds</dt><dd class="net"></dd></div>
+              <div><dt>Profit after costs</dt><dd class="profit"></dd></div>
+              <div><dt>Net vs local</dt><dd class="delta"></dd></div>
+              <div><dt>Break-even offer ≈</dt><dd class="floor"></dd></div>
+            </dl>
+          </div>
+        </fieldset>
+      </template>
+      <p>The break-even offer is in the <strong>quoted currency</strong>. It covers acquisition and selling costs at the entered rate, before any profit. Round up to the next valid bid above it. You can calculate it before receiving an offer.</p>
+      <p>Other costs include minimum commissions not covered by the percentage, grading, packing, insured delivery, payment and export costs, tax you bear and any return allowance. Count each once. Profit is net proceeds less acquisition cost; unknown cost means unknown profit.</p>
+      <noscript>Enable JavaScript for the calculator and issuer filter. The recorded results below remain available.</noscript>
+    </section>
+    <section id="sales">
+      <h2>Closed sales and reported highs</h2>
+      <p>Highest observed means the largest sale-date ZAR amount in one matched group, not a world record or an expected price. Single observations do not establish a range. PCGS records are separate published highs; their fee basis is not assumed to be hammer. No premiums are credited to the seller.</p>
+      <p>Exchange links give the ECB reference date and ZAR per unit. Cross rates use ZAR per euro divided by foreign units per euro. Weekend sales use the previous published business day. These are historical comparisons, not today’s payout rates.</p>
+      <p class="none" hidden>No dated, checked comparison here. See research routes and excluded evidence.</p>
+      <div class="table" tabindex="0" role="region" aria-label="Dated sale prices">
+        <table>
+          <thead><tr><th>Issue / grade</th><th>Market / sale date / source</th><th>Sold for</th><th>Gross ZAR / ECB rate</th></tr></thead>
+          $prices
+        </table>
+      </div>
+    </section>
+    <section id="routes">
+      <h2>Where to find the next buyer</h2>
+      <ol>
+        <li>Confirm both faces, exact date or series, variety and condition. Photograph edges and packaging where safe. Look for replacements or special prefixes before grouping duplicates. A catalogue match is not authentication.</li>
+        <li>Use <a target="_blank" rel="noreferrer" href="https://www.ebay.com.au/help/selling/selling-tools/terapeak?id=4853">eBay Product Research</a>
+          for accepted offers and location filters. Search by exact reference in the issuer’s language and English. Compare like-for-like
+          <a target="_blank" rel="noreferrer" href="https://www.numisbids.com/results">closed auctions</a>
+          over the last 12–36 months. Record unsold lots separately. Aim for at least three independent recent matches before choosing a target.</li>
+        <li>Get at least two independent written bids. Test a local specialist, a home-market collector referral and an international specialist. Try
+          <a target="_blank" rel="noreferrer" href="https://www.saand.co.za/members/">SAAND</a>,
+          <a target="_blank" rel="noreferrer" href="https://www.iapn-coins.org/IAPN-Members?tab=2">IAPN by country</a>,
+          <a target="_blank" rel="noreferrer" href="https://www.theibns.org/joomla/index.php?option=com_content&amp;view=category&amp;id=10:ibns-chapters&amp;Itemid=46">IBNS chapters</a>
+          and the <a target="_blank" rel="noreferrer" href="https://www.theibns.org/joomla/index.php?option=com_content&amp;view=article&amp;id=82&amp;Itemid=58">IBNS dealer directory</a>.
+          Ask permission before soliciting offers in clubs. A private quote is not a completed sale.</li>
+        <li>Before committing to grading or shipping abroad, check whether the extra proceeds cover all costs. Confirm
+          <a target="_blank" rel="noreferrer" href="https://www.gov.za/sites/default/files/gcis_document/201904/42407gon587.pdf">heritage export requirements</a>,
+          customs, destination restrictions and
+          <a target="_blank" rel="noreferrer" href="https://www.resbank.co.za/en/home/what-we-do/financial-surveillance/authorised-dealers">exchange rules</a>.
+          Get written carrier and insurance cover for the exact contents, including any grading return trip.</li>
+      </ol>
+      <article>
+        <h3>Private enquiry</h3>
+        <p>“I’m comparing options for [issuer, year, denomination, catalogue variety, condition]. Could you quote an outright bid or a realistic hammer range, with your recent sold references, all seller charges, unsold fees, insurance, currency and payout date? Please state what I would receive and how long the offer stands.”</p>
+        <small>Use approved, rights-cleared photographs only. Keep serials, full certificates, storage, other holdings and your reserve private. Verify the counterparty and settlement before releasing anything.</small>
+      </article>
+      <div class="table" tabindex="0" role="region" aria-label="Research routes by issuer">
+        <table>
+          <thead><tr><th>Provisional IDs</th><th>What to check</th><th>Home market or successor</th><th>Other markets to test</th></tr></thead>
+          <tbody>$routes</tbody>
+        </table>
+      </div>
+    </section>
+    <section id="leads">
+      <h2>Leads excluded from highs</h2>
+      <p>Search excerpts, missing dates, uncertain attributions, exceptional variants, mismatched issues and unsold lots require separate review. None of these figures feeds the calculations above.</p>
+      <ul>$leads</ul>
+      <p class="none" hidden>No excluded leads recorded for this issuer.</p>
+    </section>
+  </main>
+  <footer><div class="wrap">Private · Not for publication. <a href="#compare">Back to comparison</a></div></footer>
+  <script>
+    const issuer = document.getElementById("issuer");
+    function filter() {
+      for (const row of document.querySelectorAll("[data-issuer]")) {
+        row.hidden = issuer.value !== "" && row.dataset.issuer !== issuer.value;
+      }
+      for (const section of document.querySelectorAll("#sales, #leads, #compare")) {
+        const any = section.querySelector("[data-issuer]:not([hidden])");
+        section.querySelector(".none").hidden = Boolean(any);
+        if (section.id === "sales") section.querySelector(".table").hidden = !any;
+      }
+    }
+    issuer.onchange = filter;
+    filter();
+
+    const calculator = document.getElementById("calculator");
+    const cost = document.getElementById("cost");
+    const money = new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR" });
+    const quote = new Intl.NumberFormat("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const offers = ["South Africa · ZAR", "Issuing market", "Other international"].map((label, index) => {
+      const box = document.getElementById("offer").content.firstElementChild.cloneNode(true);
+      box.querySelector("legend").textContent = label;
+      if (index === 0) {
+        const rate = box.querySelector(".rate");
+        rate.value = 1;
+        rate.readOnly = true;
+      }
+      calculator.querySelector(".choices").append(box);
+      return box;
+    });
+    function calculate() {
+      const paid = cost.value && cost.validity.valid ? Math.round(cost.valueAsNumber * 100) : null;
+      document.getElementById("cost-error").hidden = cost.validity.valid;
+      let local = null;
+      for (const box of offers) {
+        const inputs = Array.from(box.querySelectorAll("input"));
+        const [gross, rate, fee, fixed] = inputs.map(field => field.valueAsNumber);
+        const centsPerUnit = rate * (100 - fee);
+        const expenses = Math.round(fixed * 100);
+        const cents = Math.round(gross * centsPerUnit) - expenses;
+        const ready = inputs.every(field => field.validity.valid) && Number.isSafeInteger(cents);
+        const costsKnown = paid !== null && inputs.slice(1).every(field => field.validity.valid);
+        const invalid = inputs.some(field => !field.validity.valid && !field.validity.valueMissing);
+        const warning = box.querySelector(".warning");
+        warning.textContent = ready ? "" : "Enter a complete quote and costs.";
+        if (invalid) warning.textContent = "Check amounts, positive rate and fees below 100%.";
+        box.querySelector(".net").textContent = ready ? money.format(cents / 100) : "—";
+        box.querySelector(".profit").textContent = paid === null ? "Cost unknown" : ready ? money.format((cents - paid) / 100) : "—";
+        box.querySelector(".delta").textContent = ready && local !== null ? money.format((cents - local) / 100) : "—";
+        box.querySelector(".floor").textContent = costsKnown ? quote.format((paid + expenses) / centsPerUnit) : "—";
+        if (box === offers[0] && ready) local = cents;
+      }
+    }
+    calculator.oninput = calculate;
+    calculate();
+  </script>
+</body>
+</html>

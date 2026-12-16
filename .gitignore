@@ -1,0 +1,14 @@
+# Local CoinVault handover, private inventory, originals and generated labels
+/coinvault/
+/CoinVault-*.zip
+
+# Camera originals and PDF scans belong in the private archive, not in Pages.
+*.[Pp][Dd][Ff]
+*.[Hh][Ee][Ii][Cc]
+*.[Jj][Pp][Gg]
+*.[Jj][Pp][Ee][Gg]
+*.[Pp][Nn][Gg]
+*.dng
+
+__pycache__/
+.DS_Store
