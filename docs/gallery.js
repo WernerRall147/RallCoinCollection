@@ -4,12 +4,10 @@ const byId = id => document.getElementById(id);
 const entries = byId("entries");
 const filters = document.querySelectorAll("[data-kind]");
 const query = byId("query");
-const edition = byId("edition");
 const order = byId("order");
 const viewer = byId("viewer");
 const magnify = byId("magnify");
 const studyImage = byId("study-image");
-const catalogue = [...photographs, ...studies];
 const storageKey = "rall.savedStudies";
 let category = "";
 let savedOnly = false;
@@ -31,7 +29,7 @@ function loadSaved() {
   try {
     const ids = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
     if (!Array.isArray(ids)) throw new SyntaxError("Invalid saved list");
-    return new Set(ids.filter(id => catalogue.some(study => study.id === id)));
+    return new Set(ids.filter(id => photographs.some(study => study.id === id)));
   } catch (error) {
     if (error instanceof SyntaxError) {
       notify("The saved list could not be read. Save a plate to start a new list.");
@@ -75,7 +73,7 @@ function toggleSave(study) {
 }
 
 function plateNumber(study) {
-  return String(catalogue.indexOf(study) + 1).padStart(2, "0");
+  return String(photographs.indexOf(study) + 1).padStart(2, "0");
 }
 
 function views(study) {
@@ -83,18 +81,16 @@ function views(study) {
 }
 
 function credit(element, study) {
-  const label = photographs.includes(study) ? study.credit : "Design illustration";
-  element.hidden = !label;
-  element.textContent = label ?? "";
+  element.hidden = !study.credit;
+  element.textContent = study.credit ?? "";
 }
 
 function showArtwork(image, study, reverse = false) {
-  const photo = photographs.includes(study);
   const view = study.back ? views(study)[reverse ? 1 : 0] : "";
-  image.alt = [study.title, view, !photo && reverse ? "Rall monogram" : study.motif].filter(Boolean).join(" · ");
+  image.alt = [study.title, view, study.motif].filter(Boolean).join(" · ");
   image.classList.toggle("reduced", Boolean(study.reduced));
   image.onerror = () => notify(`Image unavailable: ${study.title}`);
-  image.src = `./${photo ? "photos" : "plates"}/${reverse ? study.back : study.id}.webp`;
+  image.src = `./photos/${reverse ? study.back : study.id}.webp`;
 }
 
 function showFeature(step) {
@@ -140,8 +136,7 @@ function makeCard(study) {
 
 function render() {
   const term = query.value.trim().toLowerCase();
-  const source = edition.value === "all" ? catalogue : edition.value === "photos" ? photographs : studies;
-  const matches = source.filter(study =>
+  const matches = photographs.filter(study =>
     (!savedOnly || saved.has(study.id)) &&
     [study.title, study.country, study.kind, study.motif, study.note, study.credit ?? ""]
       .some(text => text.toLowerCase().includes(term))
@@ -163,7 +158,7 @@ function render() {
     empty.querySelector("h3").textContent = noSaved ? "No saved plates yet" : "No matching plates";
     empty.querySelector("p").textContent = noSaved
       ? "Select the bookmark on a plate to keep it here on this device."
-      : "Try a different name, country, type or edition.";
+      : "Try a different name, year, country or type.";
     byId("reset").textContent = noSaved ? "Explore catalogue" : "Clear filters";
   }
 }
@@ -172,7 +167,6 @@ function resetCatalogue(onlySaved) {
   savedOnly = onlySaved;
   category = "";
   query.value = "";
-  edition.value = onlySaved ? "all" : "photos";
   order.value = "number";
   byId("saved").setAttribute("aria-pressed", savedOnly);
   byId("catalogue-title").textContent = savedOnly ? "Saved plates" : "The catalogue";
@@ -186,7 +180,7 @@ for (const filter of filters) {
     render();
   };
 }
-query.oninput = order.onchange = edition.onchange = render;
+query.oninput = order.onchange = render;
 byId("list-view").onclick = () => setListView(true);
 byId("grid-view").onclick = () => setListView(false);
 function setListView(list) {
@@ -209,8 +203,7 @@ byId("show-all").onclick = byId("catalogue-link").onclick = byId("explore").oncl
 
 function inspect(study, reverse = false) {
   selected = study;
-  const medium = photographs.includes(study) ? "Photograph" : "Illustration";
-  byId("study-number").textContent = `${medium} · Plate ${plateNumber(study)}`;
+  byId("study-number").textContent = `Photograph · Plate ${plateNumber(study)}`;
   byId("study-title").textContent = study.title;
   byId("study-note").textContent = study.note;
   byId("study-kind").textContent = study.kind;

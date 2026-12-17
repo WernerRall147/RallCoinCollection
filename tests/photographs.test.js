@@ -7,10 +7,9 @@ const { runInNewContext } = require("node:vm");
 const docs = join(__dirname, "..", "docs");
 const read = file => readFileSync(join(docs, file), "utf8");
 const photos = runInNewContext(`${read("photographs.js")}; photographs`);
-const illustrations = runInNewContext(`${read("studies.js")}; studies`);
 
 test("public photos have unambiguous bookmarks, a matching cover and no unlisted files", () => {
-  const ids = [...photos, ...illustrations].map(plate => plate.id);
+  const ids = photos.map(plate => plate.id);
   assert.equal(new Set(ids).size, ids.length);
   const cover = read("index.html").match(/id="feature-image" src="([^"]+)"/);
   assert.equal(cover?.[1], `./photos/${photos[0].id}.webp`);
@@ -21,14 +20,15 @@ test("public photos have unambiguous bookmarks, a matching cover and no unlisted
     for (const field of Object.keys(plate)) assert.ok(fields.has(field), `Unexpected public field: ${field}`);
     for (const id of [plate.id, plate.back].filter(Boolean)) {
       assert.match(id, /^[a-z][a-z0-9-]+$/);
-      expected.add(`${id}.webp`);
+      expected.add(join("photos", `${id}.webp`));
     }
     if (plate.reduced) {
       assert.ok(plate.credit);
       assert.equal(plate.back, undefined);
     }
   }
-  assert.deepEqual(new Set(readdirSync(join(docs, "photos"))), expected);
+  const published = readdirSync(docs, { recursive: true }).filter(file => /\.(webp|jpe?g|png|gif|heic|pdf)$/i.test(file));
+  assert.deepEqual(new Set(published), expected, "Even unlinked assets in docs are served by Pages");
 });
 
 test("published photos contain only image and alpha chunks, not embedded metadata", () => {

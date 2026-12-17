@@ -496,10 +496,9 @@ dd { margin-left: auto; text-align: right; }
   dl div { padding-block: 8px; }
   #close-viewer { top: 7px; right: 7px; width: 38px; height: 38px; }
 }
-@media (max-width: 670px) {
-  .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .search-box { grid-column: 1 / -1; width: 100%; }
-  select { min-width: 0; }
+@media (max-width: 430px) {
+  .tools { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .search-box { width: 100%; }
 }
 @media (max-width: 540px) {
   h2 { font-size: 36px; }

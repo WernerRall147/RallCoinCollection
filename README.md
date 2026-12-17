@@ -1,6 +1,6 @@
 # The Rall Collection
 
-A private numismatic archive with a separate [public gallery](https://wernerrall147.github.io/RallCoinCollection/). The gallery opens on a selection of collection photographs. Use the edition menu to see the original illustrations separately or browse both together. Captions are provisional; the gallery is not a sales listing or appraisal.
+A private numismatic archive with a separate [public gallery](https://wernerrall147.github.io/RallCoinCollection/). The gallery shows only reviewed photographs from the collection. Captions are provisional; the gallery is not a sales listing or appraisal.
 
 ## Preview the gallery
 
@@ -10,7 +10,7 @@ Open `docs/index.html` in a browser, or run this from the repository root:
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-Visit <http://127.0.0.1:8000/>. Search by country, name, year or motif and filter by type. Some plates have a second view; others show only one face or a design detail. Where available, select the image to magnify it and move the pointer or use the arrow keys to pan. Bookmarks from both editions stay in the current browser. No install, build, account or external service is required.
+Visit <http://127.0.0.1:8000/>. Search by country, name, year or motif and filter by type. Some plates have a second view; others show only one face or a design detail. Where available, select the image to magnify it and move the pointer or use the arrow keys to pan. Photo bookmarks stay in the current browser. No install, build, account or external service is required.
 
 ## View the actual scans privately
 
@@ -51,8 +51,12 @@ Start with `coinvault/README.md`, `coinvault/PROJECT-GUIDE.md` and `coinvault/pr
 
 Open `coinvault/output/markets.html` locally. Filter by issuer to see auction results, identification checks and ways to reach specialists in the issuing country and elsewhere. Compare written bids for the same item after seller charges, currency conversion and fixed costs. Without acquisition cost, the calculator can show net proceeds but not profit.
 
-Rebuild offline with `python3.12 scripts/markets.py`. The input `coinvault/review/world-markets.json` is private, ignored by Git and **not in the original ZIP**. Back it up with the private inventory. The builder reads the inventory without writing prices to it.
+The **Photo register** links working identifications to the private scan views and selected historical hammers. Search by position, type, year or possible inventory ID. A position is a scan reference, not a new specimen ID. A repeated view does not increase the count, and a pocket may hold more than one coin. Do not add the observations to the inventory or add up the prices.
 
+Rebuild offline with `python3.12 scripts/markets.py`. The inputs `coinvault/review/world-markets.json` and `coinvault/review/photo-register.csv` are private, ignored by Git and **not in the original ZIP**. Back them up with the private inventory. The builder reads the inventory without writing prices to it.
+
+- For batches with `photo_review` (a list of review notes), build the private scan viewer first. The UTF-8 CSV uses `position,kind,seen,issuer,denomination,year,status,candidates,observation,numista,views`. Use one unique position per group of views, a positive visible count, space-separated possible IDs and local scan filenames without `.jpg`. Leave unreadable dates and unverified reference numbers blank. Never include serials.
+- Add `positions` to a matching hammer group only after checking issuer, denomination, year and design. Links show sales of **other examples**, not grades or sale records for these items. Keep exceptional records and mismatched finishes off the register.
 - Put dated, completed single-item results in `comparisons`, grouping only identical issues, varieties, grades and price bases. Use the auction house, sale and lot as the source, with its HTTPS link. Keep reported records separate from hammer prices.
 - In `ecb`, store the ECB quotes per euro for ZAR and the sale currency on the sale date. For non-business days specify the preceding rate date as `fx_date`. Do not substitute a current rate.
 - Keep uncertain matches, undated results, asking prices and unsold lots in `leads`, outside the highs. Record country-specific research paths in `routes`. No private bids or calculator inputs are uploaded or saved by the report.
@@ -63,7 +67,7 @@ The site is self-contained in [docs/](./docs/). All asset URLs are relative to `
 
 - [photographs.js](./docs/photographs.js) lists only the public captions and image identifiers for reviewed [WebP copies](./docs/photos/). Use a distinct public name, not a storage or inventory ID. Omit `back` for single views. Keep the first entry and the initial hero in [index.html](./docs/index.html) in sync.
 - Keep the processing log outside the site. Check each final image for serials, background details, metadata and issuer-specific reproduction requirements. Retain credits and size restrictions, including [The Royal Mint’s credit](https://www.royalmint.com/aboutus/policies-and-guidelines/advertising-guidelines/) and the [Bank of Israel’s one-sided catalogue rules](https://www.boi.org.il/media/omlhdkvp/cnotese.pdf). Obtain [SARB permission](https://www.resbank.co.za/content/dam/sarb/publications/other-publications/2026/currency-image-policy.pdf) before adding South African currency photographs.
-- [studies.js](./docs/studies.js) and [plates/](./docs/plates/) are the separate illustration edition. Run `node --test tests/photographs.test.js` to check photo references and WebP metadata. This does not replace visual review.
+- Run `node --test tests/photographs.test.js` to check that published images match the photo catalogue across the entire Pages directory and that WebP files contain no embedded metadata. This does not replace visual review.
 
 Before publishing, review repository visibility and history separately. **A Pages source folder and `.gitignore` do not conceal previously tracked files.** Keep private materials out of any public repository. For a clean public copy, transfer only the reviewed gallery folder, without private history.
 

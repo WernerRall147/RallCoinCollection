@@ -7,16 +7,16 @@ const photographs = [
     kind: "Coin",
     country: "United Kingdom",
     motif: "Equestrian portrait and coronation regalia",
-    note: "The date 1977 sits beneath the horse’s hooves. On the other face, look for the eagle-shaped vessel used to hold the coronation oil and the spoon beneath it. Arnold Machin designed both sides.",
+    note: "The date 1977 sits beneath the horse’s hooves. This crown has a face value of 25 pence, although no denomination appears on either face. Turn it over to find the eagle-shaped vessel used to hold the coronation oil and the spoon beneath it.",
     credit: "The Royal Mint, 1977"
   },
   {
     id: "five-shillings",
-    title: "Five Shillings",
+    title: "Five Shillings · 1965",
     kind: "Coin",
     country: "Zambia",
     motif: "National arms and eagle",
-    note: "An eagle spreads its wings above the shield. The curved lines of the shield carry the eye down to the ribbon between the two supporters, just above the denomination."
+    note: "Zambia marked the first anniversary of independence with this issue. The eagle spreads its wings above the shield, while the words FIVE SHILLINGS follow the lower rim."
   },
   {
     id: "ten-lei",
@@ -61,8 +61,8 @@ const photographs = [
     title: "5 Cents · 1975",
     kind: "Coin",
     country: "Swaziland",
-    motif: "Botanical sprig and scalloped edge",
-    note: "The outline of this coin from present-day Eswatini is a series of shallow curves. Notice how the sprig separates the large numeral on the left from the vertical date on the right."
+    motif: "Arum lily and scalloped edge",
+    note: "Twelve curves form the rim of this coin from present-day Eswatini. The stem of the arum lily separates the large numeral on the left from the date running up the right."
   },
   {
     id: "procession",
@@ -81,14 +81,14 @@ const photographs = [
     kind: "Coin",
     country: "United Kingdom",
     motif: "Birthday portrait, bows and lions",
-    note: "The bows and lions around the Queen Mother’s portrait play on her family name, Bowes-Lyon. The date 4 August 1980 marks her eightieth birthday. The obverse shows Elizabeth II in profile.",
+    note: "The bows and lions on this 25 pence crown play on the Queen Mother’s family name, Bowes-Lyon. The date 4 August 1980 marks her eightieth birthday. The obverse shows Elizabeth II in profile.",
     credit: "The Royal Mint, 1980"
   },
   {
     id: "mark",
     back: "mark-eagle",
     views: ["Value", "Eagle"],
-    title: "1 Deutsche Mark",
+    title: "1 Deutsche Mark · 1967",
     kind: "Coin",
     country: "Germany",
     motif: "Oak sprigs and the federal eagle",
@@ -102,7 +102,7 @@ const photographs = [
     kind: "Banknote",
     country: "Romania",
     motif: "Blue flowers and church towers",
-    note: "These two details of the one-leu design contrast the soft blue petals beside the portrait with the precise lines of the towers. Look closely at the patterns in the green background.",
+    note: "These details come from separate scans of the one-leu design. Compare the soft blue petals beside the portrait with the precise lines of the church towers.",
     credit: "Details · National Bank of Romania"
   },
   {
