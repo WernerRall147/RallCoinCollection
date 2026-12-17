@@ -1,8 +1,9 @@
 """Build a local research report. Never write to the inventory or Pages."""
 
+import csv
 import json
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 from html import escape
@@ -81,7 +82,7 @@ def prices(data: dict) -> tuple[str, str, int]:
     as_of = date.fromisoformat(data["as_of"])
     seen = set()
     rows, comparisons = [], []
-    for group in data["comparisons"]:
+    for index, group in enumerate(data["comparisons"]):
         issuer = escape(group["issuer"])
         if group["basis"] not in ("hammer", "record") or not group["sales"]:
             raise ValueError(f"Only completed sales belong in comparisons: {group['issue']}")
@@ -97,7 +98,7 @@ def prices(data: dict) -> tuple[str, str, int]:
             highs[market] = max(highs.get(market, value), value)
             results.append((value, fx, sale))
         comparisons.append(market_comparison(group, highs))
-        rows.append(f'<tbody data-issuer="{issuer}">')
+        rows.append(f'<tbody id="sale-{index}" data-issuer="{issuer}">')
         for i, (value, fx, sale) in enumerate(sorted(results, key=lambda row: -row[0])):
             source = link(sale["url"], sale["source"])
             if "detail" in sale:
@@ -120,7 +121,53 @@ def prices(data: dict) -> tuple[str, str, int]:
     return "".join(rows), "".join(comparisons), len(seen)
 
 
-def build(items: list[dict], data: dict) -> str:
+def photo_register(rows: list[dict[str, str]], comparisons: list[dict], item_ids: set[str]) -> tuple[str, str]:
+    positions = {row["position"]: row["issuer"] for row in rows}
+    if len(positions) != len(rows) or "" in positions:
+        raise ValueError("Each photo position must be present and unique")
+    results = defaultdict(list)
+    for index, group in enumerate(comparisons):
+        for position in group.get("positions", []):
+            if positions.get(position) != group["issuer"] or group["basis"] != "hammer":
+                raise ValueError(f"Check photo comparison: {position} / {group['issue']}")
+            for sale in group["sales"]:
+                results[position].append(
+                    f'<a href="#sale-{index}">{escape(sale["market"])} · {sale["date"]} · '
+                    f'{sale["currency"]} {sale["amount"]:,.2f}</a>')
+
+    counts = Counter()
+    entries = []
+    for row in rows:
+        position = row["position"]
+        if not re.fullmatch(r"[1-9][0-9]*", row["seen"]) or not row["views"].split():
+            raise ValueError(f"Check visible quantity and views: {position}")
+        if not set(row["candidates"].split()) <= item_ids:
+            raise ValueError(f"Unknown candidate ID at {position}")
+        counts[row["kind"]] += int(row["seen"])
+        views = []
+        for name in row["views"].split():
+            if not re.fullmatch(r"[a-z][a-z0-9-]*-[1-9][0-9]*", name):
+                raise ValueError(f"Invalid scan reference: {name}")
+            label = name.replace("trays-", "").replace("notes-", "").replace("-detail-", ".")
+            views.append(f'<a target="_blank" rel="noreferrer" href="./showcase/plates/{name}.jpg">{label}</a>')
+        reference = row["numista"]
+        if reference and not re.fullmatch(r"[1-9][0-9]*", reference):
+            raise ValueError(f"Invalid catalogue number at {position}")
+        source = link(f"https://en.numista.com/{reference}", f"N#{reference}") if reference else ""
+        issuer = escape(row["issuer"])
+        entries.append(f"""<tr data-issuer="{issuer}">
+            <td><b>{escape(position)}</b><small>{' · '.join(views)}</small></td>
+            <td>{escape(row['kind'])} × {row['seen']}<small>{escape(row['status'])}</small></td>
+            <td>{issuer} · {escape(row['denomination'] or 'value open')} · {escape(row['year'] or 'date open')}
+                <small>{source}</small></td>
+            <td>{escape(row['observation'])}<small>{escape(row['candidates'])}</small></td>
+            <td>{'<br>'.join(results[position]) or 'Not matched'}</td>
+            </tr>""")
+    totals = " · ".join(f"{escape(kind)}: {count}" for kind, count in counts.items())
+    return "".join(entries), totals
+
+
+def build(items: list[dict], data: dict, register: list[dict[str, str]] | None = None) -> str:
     inventory = defaultdict(list)
     for item in items:
         issuer = item["issuer"] or "Unknown issuer"
@@ -128,6 +175,7 @@ def build(items: list[dict], data: dict) -> str:
         denomination = item["denomination"] or "denomination open"
         inventory[issuer].append(f"{item['id']} · {denomination} · {year}")
     results, chart, count = prices(data)
+    entries, totals = photo_register(register or [], data["comparisons"], {item["id"] for item in items})
     leads = "".join(
         f'<li data-issuer="{escape(row["issuer"])}"><b>{escape(row["issuer"])}</b>'
         f' · {link(row["url"], row["source"])} — {escape(row["text"])}</li>'
@@ -148,7 +196,10 @@ def build(items: list[dict], data: dict) -> str:
     return Template(TEMPLATE.read_text(encoding="utf-8")).substitute(
         date=data["as_of"], items=len(items), issuers=len(inventory), results=count,
         undated=sum(item["year"] is None for item in items),
-        filters="".join(f"<option>{escape(issuer)}</option>" for issuer in issuers),
+        filters="".join(f"<option>{escape(issuer)}</option>"
+                        for issuer in sorted(set(issuers) | {row["issuer"] for row in register or []})),
+        register_hidden="" if entries else "hidden", register_rows=entries, register_totals=totals,
+        register_notes="".join(f"<p>{escape(note)}</p>" for note in data.get("photo_review", [])),
         chart=chart, prices=results, leads=leads, routes="".join(routes),
     )
 
@@ -160,7 +211,18 @@ def main() -> None:
         raise FileNotFoundError("Restore the private inventory and coinvault/review/world-markets.json first.")
     items = [json.loads(p.read_text(encoding="utf-8")) for p in files]
     data = json.loads(research.read_text(encoding="utf-8"), parse_float=Decimal)
-    report = build(items, data)
+    register = []
+    if "photo_review" in data:
+        with (VAULT / "review/photo-register.csv").open(encoding="utf-8-sig", newline="") as file:
+            register = list(csv.DictReader(file, strict=True))
+        if not register:
+            raise ValueError("The private photo register is empty")
+    report = build(items, data, register)
+    for row in register:
+        for name in row["views"].split():
+            image = VAULT / "output/showcase/plates" / f"{name}.jpg"
+            if not image.is_file():
+                raise FileNotFoundError(f"Missing private scan: {image}")
     output = VAULT / "output/markets.html"
     output.parent.mkdir(exist_ok=True)
     with NamedTemporaryFile("w", dir=output.parent, encoding="utf-8", delete=False) as tmp:

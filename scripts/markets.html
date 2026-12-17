@@ -42,6 +42,13 @@
     .comment td { background: #eeece2; padding-block: 10px; font-size: 14px; }
     small { display: block; font-size: 13px; margin-top: 4px; color: #525e56; }
     #sales td:nth-child(n+3), .bar, dd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #sales tbody { scroll-margin-top: 85px; }
+    #sales tbody:target { outline: 2px solid #9c763b; }
+    #register td:first-child { white-space: nowrap; }
+    #register td:last-child { min-width: 160px; }
+    #register tbody { break-inside: auto; }
+    #register tr { break-inside: avoid; }
+    #register small a { display: inline-block; }
     #routes table { table-layout: fixed; }
     #routes td { overflow-wrap: anywhere; }
     li { margin: 12px 0; }
@@ -64,12 +71,14 @@
       meter { grid-row: 2; grid-column: 1 / -1; }
     }
     @media print {
-      nav, .filter { display: none; }
+      nav, .filter, #register label { display: none; }
       .wrap { width: 100%; }
       .table { overflow: visible; }
       table { min-width: 0; }
       body, td, small, th, header, footer { font-size: 9pt; color: black; background: white; }
       #sales td:nth-child(n+3) { white-space: normal; }
+      #register td:first-child { white-space: normal; }
+      #register td:last-child { min-width: 0; }
     }
   </style>
 </head>
@@ -80,6 +89,7 @@
     <p>$results documented results · $items inventory records · $issuers issuers · $undated dates still open</p>
     <p>These are prices for other pieces, not valuations of your holdings. No private transaction is inferred.</p>
     <nav aria-label="Report sections">
+      <a href="#register" $register_hidden>Photo register</a>
       <a href="#compare">Home vs abroad</a><a href="#calculator">Compare offers</a>
       <a href="#sales">Sold prices</a><a href="#routes">Research routes</a><a href="#leads">Excluded evidence</a>
     </nav>
@@ -172,21 +182,43 @@
       <ul>$leads</ul>
       <p class="none" hidden>No excluded leads recorded for this issuer.</p>
     </section>
+    <section id="register" $register_hidden>
+      <h2>Photo register</h2>
+      <p><strong>Visible in the reviewed scans · $register_totals</strong></p>
+      <p>These are observations, not additional inventory. Positions link to private scans; IDs are possible matches only.
+        A set counts once. A price links to a sale of another example, never a valuation of this row. Do not sum the prices.</p>
+      $register_notes
+      <p><a href="../review/photo-register.csv" download>Private spreadsheet (CSV)</a></p>
+      <label class="cost">Search the register <input id="find-photo" type="search" placeholder="Position, type, date or candidate ID"></label>
+      <p id="matches" role="status"></p>
+      <div class="table" tabindex="0" role="region" aria-label="Photographic evidence">
+        <table>
+          <thead><tr><th>Position / views</th><th>Seen / status</th><th>Working identification</th><th>Evidence and checks / possible IDs</th><th>Other examples · hammer</th></tr></thead>
+          <tbody>$register_rows</tbody>
+        </table>
+      </div>
+      <p><a href="#sales">Back to prices</a></p>
+    </section>
   </main>
   <footer><div class="wrap">Private · Not for publication. <a href="#compare">Back to comparison</a></div></footer>
   <script>
     const issuer = document.getElementById("issuer");
+    const findPhoto = document.getElementById("find-photo");
     function filter() {
+      const term = findPhoto.value.trim().toLowerCase();
       for (const row of document.querySelectorAll("[data-issuer]")) {
-        row.hidden = issuer.value !== "" && row.dataset.issuer !== issuer.value;
+        row.hidden = (issuer.value !== "" && row.dataset.issuer !== issuer.value) ||
+          (row.closest("#register") && !row.textContent.toLowerCase().includes(term));
       }
+      const matches = document.querySelectorAll("#register tbody tr:not([hidden])").length;
+      document.getElementById("matches").textContent = matches + (matches === 1 ? " position shown" : " positions shown");
       for (const section of document.querySelectorAll("#sales, #leads, #compare")) {
         const any = section.querySelector("[data-issuer]:not([hidden])");
         section.querySelector(".none").hidden = Boolean(any);
         if (section.id === "sales") section.querySelector(".table").hidden = !any;
       }
     }
-    issuer.onchange = filter;
+    findPhoto.oninput = issuer.onchange = filter;
     filter();
 
     const calculator = document.getElementById("calculator");

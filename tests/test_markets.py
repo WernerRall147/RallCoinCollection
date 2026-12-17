@@ -53,3 +53,36 @@ class MarketTests(unittest.TestCase):
         self.assertIn("N-000001 · &lt;note&gt; · date open", html)
         self.assertNotIn("private-serial", html)
         self.assertNotIn("private-location", html)
+
+    def test_paired_views_and_grouped_coins_do_not_multiply_sales_or_inventory(self):
+        data = sample()
+        data["comparisons"][0]["positions"] = ["tray-A"]
+        row = {"position": "tray-A", "kind": "Coin", "seen": "4", "issuer": "Home",
+               "denomination": "10 cents", "year": "", "status": "Check", "candidates": "",
+               "observation": "Compare <edges>", "numista": "", "views": "trays-1-detail-3 trays-2-detail-1"}
+        html = build([], data, [row])
+        register = html.split('<section id="register"')[1].split("</section>")[0]
+        self.assertIn("2 documented results · 0 inventory records", html)
+        self.assertIn("Coin: 4", register)
+        self.assertIn("Compare &lt;edges&gt;", register)
+        self.assertIn("date open", register)
+        self.assertEqual(register.count('href="./showcase/plates/'), 2)
+        self.assertEqual(register.count('href="#sale-0"'), 2)
+        self.assertIn('id="sale-0"', html)
+        self.assertIn("USD 10.00", register)
+
+    def test_invalid_photo_links_and_mismatched_prices_fail_the_build(self):
+        data = sample()
+        group = data["comparisons"][0]
+        group["positions"] = ["A"]
+        row = {"position": "A", "issuer": "Home", "seen": "1", "kind": "Coin",
+               "candidates": "", "views": "trays-1-detail-1"}
+        for changes in ({"issuer": "Elsewhere"}, {"position": "B"}, {"seen": "0"},
+                        {"candidates": "C-000999"}, {"views": "../../private-1"}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                build([], data, [row | changes])
+        with self.assertRaisesRegex(ValueError, "unique"):
+            build([], data, [row, row])
+        group["basis"] = "record"
+        with self.assertRaisesRegex(ValueError, "comparison"):
+            build([], data, [row])
