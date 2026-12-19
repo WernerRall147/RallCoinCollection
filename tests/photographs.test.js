@@ -47,3 +47,16 @@ test("published photos contain only image and alpha chunks, not embedded metadat
     assert.equal(offset, bytes.length, file.name);
   }
 });
+
+test("missing PDF designs are represented without exposing South African coins or stock records", () => {
+  const byId = new Map(photos.map(plate => [plate.id, plate]));
+  for (const id of ["royal-wedding", "one-pound", "twenty-pence", "ten-pence", "two-pence",
+    "five-francs", "five-rappen", "half-franc", "fifty-kopiyok", "marco-polo", "montessori",
+    "bellini", "volta", "hryvnia-1995", "maimonides"]) {
+    assert.ok(byId.has(id), id);
+  }
+  assert.equal(byId.get("maimonides").reduced, true);
+  assert.equal(byId.get("maimonides").credit, "© Bank of Israel · Reduced, one-sided view");
+  assert.ok(!photos.some(plate => plate.country === "South Africa"));
+  assert.ok(!photos.some(plate => /\b[SCN]-\d{6}\b|serial|storage|hammer|ZAR|sold/i.test(plate.note)));
+});

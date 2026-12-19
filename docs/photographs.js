@@ -206,5 +206,137 @@ const photographs = [
     country: "Romania",
     motif: "Tall numerals and a plain field",
     note: "The long, narrow 10 leaves an expanse of plain metal on either side. A single horizontal rule separates the numerals from the short line of text."
+  },
+  {
+    id: "royal-wedding",
+    title: "Royal Wedding Crown · 1981",
+    kind: "Coin",
+    country: "United Kingdom",
+    motif: "Charles and Diana in profile",
+    note: "The paired profiles face one another beneath the legend. The date 1981 sits at the bottom. This is a separate commemorative from the Jubilee and Queen Mother crowns.",
+    credit: "The Royal Mint, 1981"
+  },
+  {
+    id: "one-pound",
+    title: "1 Pound · Floral Diadem",
+    kind: "Coin",
+    country: "United Kingdom",
+    motif: "Floral stem inside the royal diadem",
+    note: "The plant rises inside the royal diadem, with ONE POUND along the lower edge. The scan’s glare obscures the year; this view does not establish which issue it is.",
+    credit: "The Royal Mint · year unconfirmed"
+  },
+  {
+    id: "twenty-pence",
+    title: "20 Pence · 1989",
+    kind: "Coin",
+    country: "United Kingdom",
+    motif: "Crowned Tudor rose and seven-sided rim",
+    note: "The rose and crown fill the face of the twenty-pence coin. The date 1989 appears on the opposite portrait view.",
+    credit: "The Royal Mint, 1989"
+  },
+  {
+    id: "ten-pence",
+    title: "10 Pence · 2000",
+    kind: "Coin",
+    country: "United Kingdom",
+    motif: "Crowned lion and TEN PENCE",
+    note: "A crowned lion occupies the centre of this round coin. The date 2000 is visible on the companion portrait view.",
+    credit: "The Royal Mint, 2000"
+  },
+  {
+    id: "two-pence",
+    title: "2 New Pence · 1971",
+    kind: "Coin",
+    country: "United Kingdom",
+    motif: "Three feathers, coronet and motto",
+    note: "Three ostrich feathers pass through the coronet, with ICH DIEN below. The companion portrait shows 1971, the first year of decimal coinage.",
+    credit: "The Royal Mint, 1971"
+  },
+  {
+    id: "five-francs",
+    title: "5 Francs · 2000",
+    kind: "Coin",
+    country: "Switzerland",
+    motif: "Shield, branches and a large 5",
+    note: "This face of the five-franc coin places the shield between two branches. The date 2000 follows the curve of the rim; the other face shows a herdsman."
+  },
+  {
+    id: "five-rappen",
+    title: "5 Rappen",
+    kind: "Coin",
+    country: "Switzerland",
+    motif: "A small numeral inside a grapevine wreath",
+    note: "Three bunches of grapes decorate the branches around the numeral. The date is not clear enough to assign a year."
+  },
+  {
+    id: "half-franc",
+    title: "½ Franc · 1971",
+    kind: "Coin",
+    country: "Switzerland",
+    motif: "Standing Helvetia and Swiss shield",
+    note: "The small denomination accompanies Helvetia’s spear and the Swiss shield. The date 1971 is on the opposite face."
+  },
+  {
+    id: "fifty-kopiyok",
+    title: "50 Kopiyok",
+    kind: "Coin",
+    country: "Ukraine",
+    motif: "Large denomination and berry border",
+    note: "The 50 sits above the Cyrillic denomination inside a ring of leaves and berries. The year is not clear enough to state confidently."
+  },
+  {
+    id: "marco-polo",
+    title: "1,000 Lire · Marco Polo",
+    kind: "Banknote",
+    country: "Italy",
+    motif: "Marco Polo portrait and engraved frame",
+    note: "The portrait of Marco Polo is framed by the fine lines of an old Italian 1,000-lire note. The reverse in the collection shows the Doge’s Palace in Venice.",
+    credit: "Detail · Banca d’Italia"
+  },
+  {
+    id: "montessori",
+    title: "1,000 Lire · Montessori",
+    kind: "Banknote",
+    country: "Italy",
+    motif: "Maria Montessori portrait",
+    note: "Maria Montessori looks out from a separate 1,000-lire design. This portrait is different from the Marco Polo issue in the collection.",
+    credit: "Detail · Banca d’Italia"
+  },
+  {
+    id: "bellini",
+    title: "5,000 Lire · Bellini",
+    kind: "Banknote",
+    country: "Italy",
+    motif: "Vincenzo Bellini and a theatre",
+    note: "The composer’s portrait sits beside an architectural vignette. The other side of the note shows a scene from his opera Norma.",
+    credit: "Detail · Banca d’Italia"
+  },
+  {
+    id: "volta",
+    title: "10,000 Lire · Volta",
+    kind: "Banknote",
+    country: "Italy",
+    motif: "Alessandro Volta portrait",
+    note: "The portrait of Alessandro Volta appears on this Italian note. The other face shows the Tempio Voltiano in Como; the exact series remains open.",
+    credit: "Detail · Banca d’Italia"
+  },
+  {
+    id: "hryvnia-1995",
+    title: "1 Hryvnia · 1995",
+    kind: "Banknote",
+    country: "Ukraine",
+    motif: "Volodymyr the Great and the royal crown",
+    note: "This portrait belongs to the later 1995 printing. The earlier 1994 note is also shown in the gallery; the reverse of both designs shows the ruins of Chersonesus Tauricus.",
+    credit: "Detail · National Bank of Ukraine"
+  },
+  {
+    id: "maimonides",
+    title: "1,000 Sheqalim · 1983",
+    kind: "Banknote",
+    country: "Israel",
+    motif: "Maimonides and the manuscript",
+    note: "Maimonides appears beside a passage from his Mishneh Torah. This is the old sheqalim series, not the 100-sheqalim note elsewhere in the gallery.",
+    credit: "© Bank of Israel · Reduced, one-sided view",
+    reduced: true
   }
 ];
