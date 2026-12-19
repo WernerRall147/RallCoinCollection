@@ -14,7 +14,7 @@ Visit <http://127.0.0.1:8000/>. Search by country, name, year or motif and filte
 
 ## View the actual scans privately
 
-Open `coinvault/output/showcase/index.html` on the collection computer. Choose a thumbnail in a coin tray or select **Full scan** to see the whole page. **View A** and **View B** show consecutive banknote scans. Select an image to zoom, use the arrow keys to pan when zoomed or change plates otherwise, and press Escape to close.
+Open `coinvault/output/showcase/index.html` on the collection computer. With a private photo register, **By position** opens the reviewed items and their matching views. Select **View scan pages** to browse in PDF order, or select **Full scan** from a coin close-up to see the whole page. **View A** and **View B** show consecutive banknote scans. Select an image to zoom, use the arrow keys to pan when zoomed or change plates otherwise, and press Escape to close.
 
 The private edition includes the full scan batches. The page numbers, provisional captions and close-ups are viewing aids, **not verified specimen counts or IDs**. The scans may show serial numbers. Never publish or share this folder.
 
@@ -24,7 +24,7 @@ To rebuild on macOS with Swift installed, run this from the repository root:
 swift scripts/showcase.swift "/path/to/the/collection/PDF/folder"
 ```
 
-The builder only reads PDFs explicitly listed in `coinvault/review/scans.json`. It checks the file hashes and page coverage, then renders new JPEGs locally, leaving the PDFs and inventory untouched. Keep the private manifest, `coinvault/review/tray-windows.json` (crop centres and radii in the recorded page dimensions), and source PDFs backed up together. These files are not part of the original handover. Review any new or changed scans before updating the manifest.
+The builder only reads PDFs explicitly listed in `coinvault/review/scans.json`. It checks the file hashes and page coverage, then renders new JPEGs locally, leaving the PDFs and inventory untouched. If `coinvault/review/photo-register.csv` exists, it also validates that the register links to every close-up once and exposes only the position, type, visible quantity, issuer, denomination, date, status and viewing observations to the local preview. Keep the private manifest, `coinvault/review/tray-windows.json` (crop centres and radii in the recorded page dimensions), the register and source PDFs backed up together. These files are not part of the original handover. Review any new or changed scans before updating the manifest.
 
 ## Drop off new photos locally
 

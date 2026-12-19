@@ -2,6 +2,7 @@ import CoreGraphics
 import CryptoKit
 import Foundation
 import ImageIO
+import TabularData
 import UniformTypeIdentifiers
 
 // Only the display fields and rendered pixels leave the review manifest.
@@ -36,6 +37,16 @@ struct Tray: Decodable {
     let page: Int
     let size: [Int]
     let centers: [[Int]]
+}
+
+struct Observation: Encodable {
+    let position: String
+    let kind: String
+    let seen: Int
+    let issuer: String
+    let title: String
+    let caption: String
+    let views: [String]
 }
 
 struct BuildError: Error, CustomStringConvertible {
@@ -170,6 +181,52 @@ func build(_ batch: Batch, from folder: URL) throws -> Section {
     return Section(code: batch.code, label: batch.label, plates: plates)
 }
 
+func observations(in sections: [Section]) throws -> [Observation] {
+    let file = try localFile(review, "photo-register.csv")
+    guard FileManager.default.fileExists(atPath: file.path) else { return [] }
+
+    var sources = [String: String]()
+    for section in sections {
+        for plate in section.plates {
+            for page in plate.pages {
+                let name = "\(section.code)-\(page)"
+                if let count = plate.details, count > 0 {
+                    for n in 1...count { sources["\(name)-detail-\(n)"] = plate.kind }
+                } else {
+                    sources[name] = plate.kind
+                }
+            }
+        }
+    }
+    let columns = ["position", "kind", "seen", "issuer", "denomination", "year", "status", "observation", "views"]
+    let types = Dictionary(uniqueKeysWithValues: columns.map { ($0, CSVType.string) })
+    let table = try DataFrame(contentsOfCSVFile: file, columns: columns, types: types)
+    var positions = Set<String>()
+    var remaining = Set(sources.keys)
+    var entries = [Observation]()
+    for (i, row) in table.rows.enumerated() {
+        guard let position = row["position", String.self], positions.insert(position).inserted,
+              let kind = row["kind", String.self], let issuer = row["issuer", String.self],
+              let quantity = row["seen", String.self], let seen = Int(quantity), seen > 0,
+              let status = row["status", String.self], let note = row["observation", String.self],
+              let views = row["views", String.self]?.split(separator: " ").map(String.init), !views.isEmpty
+        else { throw BuildError("Invalid or duplicate photo position on register line \(i + 2)") }
+        for view in views {
+            // Full-page group photos may provide context for several different positions.
+            guard sources[view] == kind, remaining.remove(view) != nil || !view.contains("-detail-")
+            else { throw BuildError("Unknown, mismatched or reused close-up at \(position): \(view)") }
+        }
+        let value = row["denomination", String.self] ?? "Value unclear"
+        let title = [value, row["year", String.self]].compactMap { $0 }.joined(separator: " · ")
+        entries.append(Observation(position: position, kind: kind, seen: seen, issuer: issuer,
+                                   title: title, caption: "\(status) · \(note)", views: views))
+    }
+    if let missing = remaining.sorted().first {
+        throw BuildError("Photo register is missing \(remaining.count) views, starting with \(missing)")
+    }
+    return entries
+}
+
 func run() throws {
     guard CommandLine.arguments.count == 2 else {
         throw BuildError("From the project root: swift scripts/showcase.swift <folder containing reviewed PDFs>")
@@ -189,6 +246,8 @@ func run() throws {
     encoder.outputFormatting = [.sortedKeys]
     var js = Data("const batches = ".utf8)
     js.append(try encoder.encode(sections))
+    js.append(Data(";\nconst observations = ".utf8))
+    js.append(try encoder.encode(observations(in: sections)))
     let hasMarkets = FileManager.default.fileExists(atPath: root.appendingPathComponent("coinvault/output/markets.html").path)
     js.append(Data(";\nconst hasMarkets = \(hasMarkets);\n".utf8))
     try js.write(to: site.appendingPathComponent("plates.js"), options: .atomic)

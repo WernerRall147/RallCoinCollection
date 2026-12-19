@@ -19,6 +19,7 @@
     .artwork img.coin { aspect-ratio: 1; width: auto; }
     #feature-image.coin { box-shadow: 0 0 0 1px #eed8aa66; }
     .catalogue-heading { flex-wrap: wrap; }
+    #coverage { font-size: 14px; color: var(--muted); margin-top: 16px; }
     .toolbar { gap: 8px; }
     .toolbar .icon { width: 20px; height: 20px; }
     .card-title { overflow-wrap: anywhere; }
@@ -44,7 +45,8 @@
       display: grid; place-items: center; min-width: 0; aspect-ratio: 1;
       background: #eae6db; border: 1px solid transparent; border-radius: 3px;
     }
-    .detail img { width: 78%; height: auto; aspect-ratio: 1; }
+    .detail img { width: 78%; height: auto; aspect-ratio: 1; object-fit: contain; }
+    .detail img.page { width: 94%; border-radius: 0; }
     .detail:hover { border-color: var(--bronze); }
     .detail[aria-pressed="true"] { background: var(--forest); }
     .actions { margin-top: 22px; justify-content: space-between; flex-wrap: wrap; }
@@ -127,6 +129,7 @@
     <section id="catalogue" class="wrap catalogue" tabindex="-1" aria-labelledby="catalogue-title">
       <div class="catalogue-heading">
         <h2 id="catalogue-title">The catalogue</h2>
+        <button id="switch-source" class="text-link" hidden></button>
         <button id="show-all" class="text-link" hidden>Show all plates</button>
         <div class="tools">
           <label class="search-box"><svg class="icon"><use href="#lens"/></svg><input type="search" id="query" aria-label="Search scans" placeholder="Country, value or tray"></label>
@@ -139,6 +142,7 @@
           </label>
         </div>
       </div>
+      <p id="coverage"></p>
       <div class="toolbar">
         <div class="filters" role="group" aria-label="Filter plates">
           <button data-kind="">All plates <sup></sup></button>
@@ -162,7 +166,7 @@
         <div><p class="eyebrow flourish"><svg class="icon"><use href="#star"/></svg>Collector’s note</p><h2 id="about-title">Reading the plates</h2></div>
         <div class="about-copy">
           <p id="scope"></p>
-          <p>Each tray opens on a detail. Choose another close-up, or open the whole scan to see its neighbours. The same coin can appear on more than one page.</p>
+          <p>Choose a thumbnail to compare views. Select Full scan on a coin close-up to see its neighbours. The same coin can appear on more than one page.</p>
           <p>Banknote views are paired in scan order. Names and pairings are provisional. Each plate refers to its source pages, not an authenticated or individually valued object.</p>
           <p>This edition is for private review. Keep the scans and the captions out of the public gallery.</p>
           <a id="markets" class="text-link" href="../markets.html" hidden>Private market research <svg class="icon"><use href="#arrow"/></svg></a>
@@ -196,7 +200,7 @@
         <p class="eyebrow" id="plate-type"></p>
         <h2 id="plate-title" aria-live="polite"></h2>
         <p id="study-note"></p>
-        <div id="details" role="group" aria-label="Coin close-ups"></div>
+        <div id="details" role="group" aria-label="Source photographs"></div>
         <p id="reference" aria-live="polite"></p>
         <div class="actions">
           <button class="primary save" id="save-study"><svg class="icon"><use href="#bookmark"/></svg><span></span></button>
@@ -212,11 +216,24 @@
   <script>
     "use strict";
     const get = id => document.getElementById(id);
-    const plates = batches.flatMap(batch => batch.plates.map(plate => ({
+    const scans = batches.flatMap(batch => batch.plates.map(plate => ({
       ...plate, id: `${batch.code}-${plate.pages[0]}`, batch: batch.code, label: batch.label
     })));
-    const picks = plates.filter(plate => plate.featured).sort((a,b) => a.featured - b.featured);
-    const featured = picks.length ? picks : plates;
+    const pages = new Map(scans.flatMap(plate =>
+      plate.pages.map(page => [`${plate.batch}-${page}`, {plate, page}])));
+    const picks = scans.filter(plate => plate.featured).sort((a,b) => a.featured - b.featured);
+    const featured = picks.length ? picks : scans;
+    const items = observations.map(row => ({
+      ...row, id: `item-${row.position}`, details: row.views.length, cover: 1,
+      title: row.seen > 1 ? `${row.title} × ${row.seen}` : row.title,
+      featured: picks.find(p => row.views.includes(p.cover ? detailName(p, p.cover) : p.id))?.featured
+    }));
+    const plates = [...scans, ...items];
+    let catalogue = items.length ? items : scans;
+    const totals = new Map();
+    for (const item of items) totals.set(item.kind, (totals.get(item.kind) ?? 0) + item.seen);
+    const summary = Array.from(totals, ([kind, count]) => `${kind}: ${count}`).join(" · ");
+    const scanSummary = `${pages.size} scanned pages, arranged as ${scans.length} plates. These are views, not a count of distinct specimens.`;
     const filters = document.querySelectorAll("[data-kind]");
     const viewer = get("viewer");
     const stage = get("magnify");
@@ -261,15 +278,23 @@
     }
 
     function reference(plate) {
+      if (plate.views) return `${plate.position} · ${plate.views.length} views`;
       return `${plate.label} · ${plate.pages.length > 1 ? "Pages" : "Page"} ${plate.pages.join("–")}`;
     }
     function label(plate) {
-      if (plate.details) return `${plate.details} close-ups`;
+      if (!plate.views && plate.details) return `${plate.details} close-ups`;
       return [plate.issuer, plate.kind].filter(Boolean).join(" · ");
     }
+    function detailName(plate, i) {
+      return plate.views ? plate.views[i - 1] : `${plate.id}-detail-${i}`;
+    }
+    function thumbnail(name) {
+      return pages.get(name)?.plate.id === name ? `${name}-thumb` : name;
+    }
     function cover(img, plate) {
-      img.classList.toggle("coin", Boolean(plate.cover));
-      img.src = `./plates/${plate.id}-${plate.cover ? "detail-" + plate.cover : "thumb"}.jpg`;
+      const name = plate.cover ? detailName(plate, plate.cover) : plate.id;
+      img.classList.toggle("coin", name.includes("-detail-") && !(plate.seen > 1));
+      img.src = `./plates/${thumbnail(name)}.jpg`;
       img.onerror = () => { get("status").textContent = `Could not load the cover for ${reference(plate)}.`; };
     }
     function feature(step) {
@@ -287,7 +312,7 @@
 
     function card(plate) {
       const el = get("card").content.firstElementChild.cloneNode(true);
-      el.querySelector(".number").textContent = `No. ${String(plates.indexOf(plate) + 1).padStart(2, "0")}`;
+      el.querySelector(".number").textContent = plate.position ?? `No. ${String(scans.indexOf(plate) + 1).padStart(2, "0")}`;
       cover(el.querySelector("img"), plate);
       el.querySelector(".eyebrow").textContent = label(plate);
       el.querySelector(".card-title").textContent = plate.title;
@@ -303,7 +328,7 @@
     }
     function render() {
       const term = normal(get("query").value);
-      const matches = plates.filter(p => (!savedOnly || saved.has(p.id)) &&
+      const matches = (savedOnly ? plates : catalogue).filter(p => (!savedOnly || saved.has(p.id)) &&
         normal([p.title, p.issuer, p.kind, reference(p), p.caption].join(" ")).includes(term));
       const filtered = category => matches.filter(p => !category || p.kind === category);
       for (const button of filters) {
@@ -319,7 +344,13 @@
       get("entries").replaceChildren(...results.map(card));
       get("empty").hidden = results.length !== 0;
       get("count").textContent = `${results.length} ${results.length === 1 ? "plate" : "plates"} shown`;
-      get("catalogue-title").textContent = savedOnly ? "Saved plates" : "The catalogue";
+      get("catalogue-title").textContent = savedOnly ? "Saved plates" : catalogue === items ? "By position" : "Scan pages";
+      get("switch-source").hidden = savedOnly || !items.length;
+      get("switch-source").textContent = catalogue === items ? "View scan pages" : "Browse by position";
+      get("coverage").hidden = savedOnly;
+      get("coverage").textContent = catalogue === items
+        ? `${items.length} positions · ${summary}. Filters count positions, not individual pieces.`
+        : scanSummary;
       get("saved").setAttribute("aria-pressed", savedOnly);
       get("saved-count").textContent = saved.size;
       get("show-all").hidden = !savedOnly;
@@ -332,6 +363,10 @@
       get("catalogue").scrollIntoView();
     }
     for (const button of filters) button.onclick = () => { kind = button.dataset.kind; render(); };
+    get("switch-source").onclick = () => {
+      catalogue = catalogue === items ? scans : items;
+      browse();
+    };
     get("saved").onclick = () => browse(!savedOnly);
     get("find").onclick = () => { browse(); get("query").focus({preventScroll:true}); };
     get("clear").onclick = get("show-all").onclick = () => browse();
@@ -354,18 +389,17 @@
         ? "Choose a detail below, or open the full scan to see the whole tray."
         : plate.pages.length === 2 ? "Two consecutive scans, paired for review. The identification and pairing are provisional."
         : "This scan is shown in full. Magnify the page to examine individual details.");
-      get("first").textContent = plate.details ? "Detail" : "View A";
-      get("second").textContent = plate.details ? "Full scan" : "View B";
-      get("first").parentElement.hidden = !plate.details && plate.pages.length < 2;
       get("details").hidden = !plate.details;
       get("details").replaceChildren();
       for (let i = 1; i <= plate.details; i++) {
         const button = document.createElement("button");
         button.className = "detail";
-        button.setAttribute("aria-label", `Detail ${i}`);
+        const name = detailName(plate, i);
+        button.setAttribute("aria-label", plate.views ? `View ${i} of ${plate.details}` : `Detail ${i}`);
         const img = new Image();
         img.alt = "";
-        img.src = `./plates/${plate.id}-detail-${i}.jpg`;
+        img.classList.toggle("page", !name.includes("-detail-") || plate.seen > 1);
+        img.src = `./plates/${thumbnail(name)}.jpg`;
         button.append(img);
         button.onclick = event => {
           detail = i;
@@ -385,19 +419,24 @@
       inspect(sequence[index], sequence);
     }
     function setView(other) {
-      fullTray = Boolean(current.details && other);
-      rotation = current.rotation ?? 0;
-      const closeup = Boolean(current.details && !other);
-      const page = current.pages[other && !current.details ? 1 : 0];
-      const id = closeup ? `${current.id}-detail-${detail}` : `${current.batch}-${page}`;
-      const text = `${current.label} · Page ${page}` + (closeup ? ` · Detail ${detail} of ${current.details}` : "");
+      const name = current.details ? detailName(current, detail) : `${current.batch}-${current.pages[other ? 1 : 0]}`;
+      const [source, number] = name.split("-detail-");
+      const {plate, page} = pages.get(source);
+      fullTray = Boolean(number && other);
+      rotation = plate.rotation ?? 0;
+      const closeup = Boolean(number && !other);
+      const id = closeup ? name : source;
+      const text = `${plate.label} · Page ${page}` + (closeup ? ` · Detail ${number} of ${plate.details}` : "");
+      get("first").textContent = number ? "Detail" : "View A";
+      get("second").textContent = number ? "Full scan" : "View B";
+      get("first").parentElement.hidden = !number && Boolean(current.views || plate.pages.length < 2);
       get("reference").textContent = text;
       get("first").setAttribute("aria-pressed", !other);
       get("second").setAttribute("aria-pressed", other);
       get("details").querySelectorAll("button").forEach((button, i) =>
-        button.setAttribute("aria-pressed", closeup && detail === i + 1));
+        button.setAttribute("aria-pressed", (current.views || closeup) && detail === i + 1));
       image.alt = `${current.title} · ${text}`;
-      image.classList.toggle("coin", closeup);
+      image.classList.toggle("coin", closeup && !(current.seen > 1));
       image.src = `./plates/${id}.jpg`;
       setZoom(false);
     }
@@ -457,7 +496,7 @@
         move(dx);
       }
     };
-    get("scope").textContent = `${plates.reduce((n,p) => n + p.pages.length, 0)} scanned pages, arranged as ${plates.length} plates. These are views of the collection, not a count of distinct specimens.`;
+    get("scope").textContent = scanSummary;
     get("markets").hidden = !hasMarkets;
     feature(0);
     render();
