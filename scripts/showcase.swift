@@ -19,12 +19,18 @@ struct Plate: Codable {
 }
 
 struct Batch: Decodable {
-    let file: String
-    let sha256: String
+    let file: String?
+    let sha256: String?
+    let photos: [Photo]?
     let windows: String?
     let code: String
     let label: String
     let plates: [Plate]
+}
+
+struct Photo: Decodable {
+    let file: String
+    let sha256: String
 }
 
 struct Section: Encodable {
@@ -56,6 +62,7 @@ struct BuildError: Error, CustomStringConvertible {
 
 let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath).resolvingSymlinksInPath()
 let review = root.appendingPathComponent("coinvault/review")
+let inbox = root.appendingPathComponent("coinvault/photos/inbox")
 let site = root.appendingPathComponent("coinvault/output/showcase")
 let images = site.appendingPathComponent("plates")
 
@@ -130,14 +137,48 @@ func details(_ image: CGImage, tray: Tray, name: String) throws {
     }
 }
 
+func photo(_ source: Photo, _ name: String) throws {
+    let data = try Data(contentsOf: localFile(inbox, source.file))
+    let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    guard hash == source.sha256 else { throw BuildError("Source changed; review \(source.file) before rebuilding") }
+    guard let provider = CGDataProvider(data: data as CFData),
+          let decoder = CGImageSourceCreateWithDataProvider(provider, nil),
+          CGImageSourceGetCount(decoder) == 1,
+          let type = CGImageSourceGetType(decoder),
+          type as String == UTType.jpeg.identifier else {
+        throw BuildError("Expected one JPEG image in \(source.file)")
+    }
+    for (longSide, suffix) in [(2560, ""), (640, "-thumb")] {
+        let options = [kCGImageSourceThumbnailMaxPixelSize: longSide,
+                       kCGImageSourceCreateThumbnailFromImageAlways: true,
+                       kCGImageSourceCreateThumbnailWithTransform: true] as CFDictionary
+        guard let image = CGImageSourceCreateThumbnailAtIndex(decoder, 0, options) else {
+            throw BuildError("Cannot render \(source.file)")
+        }
+        try save(image, "\(name)\(suffix)")
+    }
+}
+
 func build(_ batch: Batch, from folder: URL) throws -> Section {
-    let source = try Data(contentsOf: localFile(folder, batch.file))
-    let hash = SHA256.hash(data: source).map { String(format: "%02x", $0) }.joined()
-    guard hash == batch.sha256 else { throw BuildError("Source changed; review \(batch.code) before rebuilding") }
-    guard let provider = CGDataProvider(data: source as CFData), let pdf = CGPDFDocument(provider),
-          pdf.isUnlocked, pdf.numberOfPages > 0 else { throw BuildError("Cannot open \(batch.code)") }
+    let pdf: CGPDFDocument?
+    if let photos = batch.photos {
+        guard batch.file == nil, batch.sha256 == nil, batch.windows == nil, !photos.isEmpty,
+              Set(photos.map(\.file)).count == photos.count else {
+            throw BuildError("Expected distinct JPEGs without PDF fields in \(batch.code)")
+        }
+        pdf = nil
+    } else {
+        guard let file = batch.file, let sha256 = batch.sha256 else { throw BuildError("Missing PDF in \(batch.code)") }
+        let source = try Data(contentsOf: localFile(folder, file))
+        let hash = SHA256.hash(data: source).map { String(format: "%02x", $0) }.joined()
+        guard hash == sha256 else { throw BuildError("Source changed; review \(batch.code) before rebuilding") }
+        guard let provider = CGDataProvider(data: source as CFData), let document = CGPDFDocument(provider),
+              document.isUnlocked, document.numberOfPages > 0 else { throw BuildError("Cannot open \(batch.code)") }
+        pdf = document
+    }
     let pages = batch.plates.flatMap(\.pages)
-    guard pages.sorted() == Array(1...pdf.numberOfPages) else {
+    let count = pdf?.numberOfPages ?? batch.photos?.count ?? 0
+    guard pages.sorted() == Array(1...count) else {
         throw BuildError("Missing or repeated page reference in \(batch.code)")
     }
     var trays: [Tray] = []
@@ -163,21 +204,25 @@ func build(_ batch: Batch, from folder: URL) throws -> Section {
         plates[i].details = tray?.centers.count ?? 0
         for number in plate.pages {
             try autoreleasepool {
-                guard let page = pdf.page(at: number) else {
-                    throw BuildError("Cannot read \(batch.code) page \(number)")
-                }
                 let name = "\(batch.code)-\(number)"
-                let image = try render(page, longSide: 2560)
-                try save(image, name)
-                if let tray {
-                    try details(image, tray: tray, name: name)
-                } else if number == first {
-                    try save(render(page, longSide: 640), "\(name)-thumb")
+                if let pdf {
+                    guard let page = pdf.page(at: number) else {
+                        throw BuildError("Cannot read \(batch.code) page \(number)")
+                    }
+                    let image = try render(page, longSide: 2560)
+                    try save(image, name)
+                    if let tray {
+                        try details(image, tray: tray, name: name)
+                    } else if number == first {
+                        try save(render(page, longSide: 640), "\(name)-thumb")
+                    }
+                } else if let photos = batch.photos {
+                    try photo(photos[number - 1], name)
                 }
             }
         }
     }
-    print("\(batch.label): \(pages.count) pages, \(plates.count) plates")
+    print("\(batch.label): \(pages.count) \(pdf == nil ? "photographs" : "pages"), \(plates.count) plates")
     return Section(code: batch.code, label: batch.label, plates: plates)
 }
 

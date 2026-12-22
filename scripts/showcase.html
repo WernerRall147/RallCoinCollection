@@ -233,7 +233,7 @@
     const totals = new Map();
     for (const item of items) totals.set(item.kind, (totals.get(item.kind) ?? 0) + item.seen);
     const summary = Array.from(totals, ([kind, count]) => `${kind}: ${count}`).join(" · ");
-    const scanSummary = `${pages.size} scanned pages, arranged as ${scans.length} plates. These are views, not a count of distinct specimens.`;
+    const scanSummary = `${pages.size} source views, arranged as ${scans.length} plates. These are views, not a count of distinct specimens.`;
     const filters = document.querySelectorAll("[data-kind]");
     const viewer = get("viewer");
     const stage = get("magnify");
